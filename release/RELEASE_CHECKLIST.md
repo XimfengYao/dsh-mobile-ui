@@ -34,8 +34,9 @@ License: MIT
 - [x] Registry verification: `version=0.7.3`, MIT, author/contact, DSH `>=0.2.0-rc.1`, Node `>=22.13.0`, repository/homepage and `gitHead=695195683b0de5cb314dc4c7424e6f21c42a675b`. Registry tarball is byte-identical to local audited tgz (SHA-1 `6d3379f47922523d2521c21a6a2d1ebf649923ef`, 3,229,837 bytes, 218 files).
 - [x] Installed the published package directly from npm with exact version `@maplebytes/dsh-mobile-ui@0.7.3` into a fresh isolated DSH profile. Health returned `{"ok":true,"name":"@maplebytes/dsh-mobile-ui","version":"0.7.3"}`; branded shell, hashed JS, patched PDF worker and manifest were served correctly.
 - [x] Git annotated tag `v0.7.3` pushed and GitHub Release published at `https://github.com/XimfengYao/dsh-mobile-ui/releases/tag/v0.7.3`.
-- [ ] Wait until repository age is at least one day (directory automated rule). Repository creation was observed at 2026-12-29T07:43:41Z.
-- [ ] Fork `awesome-dsh-plugin/awesome-dsh-plugin`, add `data/plugins/XimfengYao__dsh-mobile-ui.yml` from `release/awesome-dsh-plugin/`, submit PR with `release/PR_BODY.md`; do not edit generated README.
+- [x] Forked `awesome-dsh-plugin/awesome-dsh-plugin`, added only `data/plugins/XimfengYao__dsh-mobile-ui.yml`, and submitted PR [#27888](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27888) with the repository's `release/PR_BODY.md`. Local validation with the official `scripts/lib/entries.mjs` passed; GitHub `PR check` passed completely (stale-fork guard, file placement, README sync, awesome-lint, entry/npm/screenshot tests and site build).
+- [ ] Wait for the repository-age gate to self-heal. The only failing Submission gate item is `repository is 0.1 days old (needs 1) — nothing to do: this check re-runs by itself and should clear in about 23h`. Repository creation is `2026-12-29T07:43:41Z`; earliest `2026-12-30T07:43:41Z`. Do not push empty commits, close/reopen, or resubmit; the gate automatically re-runs every six hours.
+- [ ] After merge verify listing on awesome-dsh-plugin.com and dsh-market.
 - [ ] After merge verify listing on awesome-dsh-plugin.com and dsh-market.
 
 ## Post-publication install verification
