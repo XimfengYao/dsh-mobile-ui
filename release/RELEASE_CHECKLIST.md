@@ -8,6 +8,7 @@ License: MIT
 ## Local verified
 
 - [x] v0.7.2 remained private; new public candidate is v0.7.3.
+- [x] Public source pushed to `https://github.com/XimfengYao/dsh-mobile-ui` branch `main`; initial release commit `71db015e42532dece6d5c8f8009f9c8d7a64fa8f`.
 - [x] Optimizer implementation and prompt text rewritten from scratch; old upstream template removed from source and built host.
 - [x] MIT copyright holder and contact filled.
 - [x] `THIRD_PARTY_NOTICES.md` generated with 37 runtime packages and credited upstream MIT notices.
@@ -18,13 +19,14 @@ License: MIT
 - [x] Sanitized screenshots and GitHub-hosted raster icons generated from project assets/mock fixtures.
 - [x] Clean isolated profile installed `maplebytes-dsh-mobile-ui-0.7.3.tgz`; service health reported `{"ok":true,"name":"@maplebytes/dsh-mobile-ui","version":"0.7.3"}`.
 - [x] `npm run verify` / release check run locally.
+- [x] GitHub repository description/homepage set, private vulnerability reporting and dependency vulnerability alerts enabled.
+- [x] GitHub topic `dsh-plugin` added through the authenticated GitHub API.
+- [x] Public repository state verified through GitHub API (README, LICENSE MIT, package.json and release files present on `main`).
 
 ## Requires account holders' publish credentials or UI
 
-- [ ] Commit and push this clean source tree to `XimfengYao/dsh-mobile-ui` on branch `main`.
-- [ ] Enable GitHub private vulnerability reporting and branch protection as desired.
+- [ ] Enable branch protection/rulesets for `main` as desired.
 - [ ] Publish `@maplebytes/dsh-mobile-ui@0.7.3` from the audited tarball/tag to npm with public access. `npm whoami` is currently unauthenticated on this machine.
-- [ ] Add GitHub topic `dsh-plugin` to the repository.
 - [ ] Verify npm page has MIT license, correct repository link, `dsh-plugin` keywords and no stale v0.7.2.
 - [ ] Wait until repository age is at least one day (directory automated rule). Repository creation was observed at 2026-12-29T07:43:41Z.
 - [ ] Fork `awesome-dsh-plugin/awesome-dsh-plugin`, add `data/plugins/XimfengYao__dsh-mobile-ui.yml` from `release/awesome-dsh-plugin/`, submit PR with `release/PR_BODY.md`; do not edit generated README.
