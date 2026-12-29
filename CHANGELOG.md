@@ -12,6 +12,7 @@ All notable changes to `@maplebytes/dsh-mobile-ui` are documented here. Versions
 - Added privacy, security, contribution-quality README files and release metadata; excluded internal roadmap/research notes and stale builds from release artifacts.
 - Builds now start from an empty `dist/` and fail release checks on prohibited provenance, stale bundles, missing notices or wrong package identity.
 - Moved default storage to `$DSH_HOME/storages/dsh-mobile-ui/` with a one-time safe migration from the private v0.7.2 directory to preserve paired devices; added `DSH_MOBILE_UI_DATA_DIR` while keeping the legacy environment variable supported.
+- Upgraded PDF.js from 5.7.284 to patched 6.5.438 in response to GHSA-hq66-cqwq-w95j; `npm audit` now reports zero known vulnerabilities. Build/runtime requirement is Node.js 22.13 or newer to match this toolchain.
 
 ### Included features from private v0.7.x builds
 

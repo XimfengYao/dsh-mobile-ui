@@ -5,11 +5,14 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 pdfjs.GlobalWorkerOptions.workerSrc = '/assets/pdf.worker.mjs'
 
 let pdfDocumentTaskId = 0
-async function openPdf(data: ArrayBuffer): Promise<PDFDocumentProxy> {
+async function openPdf(data: ArrayBuffer): Promise<{ doc: PDFDocumentProxy; destroy(): Promise<void> }> {
   const task = pdfjs.getDocument({ data, cMapUrl: '/assets/cmaps/', cMapPacked: true, standardFontDataUrl: '/assets/standard_fonts/' })
   void pdfDocumentTaskId
   pdfDocumentTaskId += 1
-  return await task.promise
+  const doc = await task.promise
+  // PDF.js v6 removes destroy() from the document proxy; the loading task owns
+  // worker/document teardown.
+  return { doc, destroy: () => task.destroy() }
 }
 
 function PdfPage({ doc, number, zoom }: { doc: PDFDocumentProxy; number: number; zoom: number }) {
@@ -75,9 +78,9 @@ export function PdfViewer({ data }: { data: ArrayBuffer }) {
   const [zoom, setZoom] = useState(1)
   useEffect(() => {
     let active = true
-    let loaded: PDFDocumentProxy | undefined
+    let loaded: { doc: PDFDocumentProxy; destroy(): Promise<void> } | undefined
     setDoc(null); setError(''); setZoom(1)
-    void openPdf(data).then((d) => { loaded = d; if (active) setDoc(d); else void d.destroy() }).catch((e) => { if (active) setError(e?.message || 'PDF 解析失败') })
+    void openPdf(data).then((handle) => { loaded = handle; if (active) setDoc(handle.doc); else void handle.destroy() }).catch((e) => { if (active) setError(e?.message || 'PDF 解析失败') })
     return () => { active = false; if (loaded) void loaded.destroy() }
   }, [data])
   if (error) return <div className="viewer-error">{error}</div>

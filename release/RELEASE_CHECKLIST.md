@@ -19,6 +19,8 @@ License: MIT
 - [x] Sanitized screenshots and GitHub-hosted raster icons generated from project assets/mock fixtures.
 - [x] Clean isolated profile installed `maplebytes-dsh-mobile-ui-0.7.3.tgz`; service health reported `{"ok":true,"name":"@maplebytes/dsh-mobile-ui","version":"0.7.3"}`.
 - [x] `npm run verify` / release check run locally.
+- [x] GitHub Dependabot found GHSA-hq66-cqwq-w95j in PDF.js 5.7.284; upgraded to 6.5.438, regenerated notices and confirmed `npm audit` reports 0 vulnerabilities.
+- [x] Final patched tarball reinstalled into a fresh isolated DSH profile: health returned `@maplebytes/dsh-mobile-ui` 0.7.3; worker served from dist; previewing the sample PDF rendered a 716×926 canvas with non-empty ink using PDF.js 6 (Markdown and sandboxed HTML previews also passed).
 - [x] GitHub repository description/homepage set, private vulnerability reporting and dependency vulnerability alerts enabled.
 - [x] GitHub topic `dsh-plugin` added through the authenticated GitHub API.
 - [x] Public repository state verified through GitHub API (README, LICENSE MIT, package.json and release files present on `main`).

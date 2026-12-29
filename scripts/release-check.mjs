@@ -24,7 +24,7 @@ ok(pkg.homepage === `${REPO}#readme`, 'homepage points to the repository README'
 ok(pkg.bugs?.url === `${REPO}/issues` && pkg.bugs?.email === EMAIL, 'issue tracker and security/contact email are consistent')
 ok(Array.isArray(pkg.keywords) && pkg.keywords.includes('dsh-plugin'), 'keywords include dsh-plugin')
 ok(pkg.dsh?.bundle?.patch === './cordis.patch.yml', 'DSH bundle patch is declared')
-ok(pkg.engines?.node === '>=22' && pkg.engines?.dsh === '>=0.3.0-rc.2 <0.4.0-0', 'Node and DSH ranges are explicit')
+ok(pkg.engines?.node === '>=22.13.0' && pkg.engines?.dsh === '>=0.3.0-rc.2 <0.4.0-0', 'Node and DSH ranges are explicit and match the patched PDF.js toolchain')
 
 const requiredFiles = ['dist', 'locale', 'docs/DETAIL.*.md', 'docs/screenshots', 'icon.svg', 'cordis.patch.yml', 'README.md', 'README.zh.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'PRIVACY.md', 'SECURITY.md', 'CHANGELOG.md', 'screenshots.json']
 for (const f of requiredFiles) ok(pkg.files?.includes(f), `publish files include ${f}`)
