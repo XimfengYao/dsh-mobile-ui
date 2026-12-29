@@ -8,6 +8,29 @@
 
 > 社区开源项目，与 DeepSeek、Cloudflare 均无隶属关系，也未获得其官方背书。
 
+## 界面截图
+
+以下由实际构建的移动端界面配合虚构演示数据截取，不含真实用户会话或工作区。
+
+<table>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/home.png" width="210" alt="手机首页展示工作区和会话"><br><sub><b>首页：继续工作，不必回到桌前</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/home-menu.png" width="210" alt="工作区菜单：新建会话、文件预览、重命名、移除"><br><sub><b>… 快捷菜单，常用操作一步直达</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/live-process.png" width="210" alt="运行中的思考和工具步骤合并展示"><br><sub><b>思考与工具过程实时可见</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/completed-process.png" width="210" alt="全宽回答与统一折叠的已完成过程"><br><sub><b>全宽清晰回答，结束后只留一行「已完成」</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/prompt-editor.png" width="210" alt="优化后的提示词多行完整显示"><br><sub><b>整理提示词，多行完整显示</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/directory-picker.png" width="210" alt="电脑目录选择器：盘符、面包屑和绝对路径"><br><sub><b>任选电脑目录，快速登记新工作区</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/new-workspace.png" width="210" alt="选择新工作区后进入新会话"><br><sub><b>新工作区选好即可开始对话</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/prompt-editor-undo.png" width="210" alt="撤销后恢复原文并完整显示"><br><sub><b>撤销恢复原文，文字完整不被遮挡</b></sub></td>
+</tr>
+</table>
+
+同样的 8 张图也列在 [screenshots.json](screenshots.json) 中，供 DSH 插件目录使用。演示数据均为虚构，不包含真实用户令牌、会话或文件。
+
 ## 功能
 
 - **一次配对，长期使用**：配对票默认 7 天有效、只可兑换一次；凭证只保存哈希，可查看设备并立即撤销。

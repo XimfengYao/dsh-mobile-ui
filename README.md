@@ -8,6 +8,29 @@ A self-hosted mobile PWA for [DeepSeek Harness](https://github.com/deepseek-ai/d
 
 > Community project. Not affiliated with or endorsed by DeepSeek or Cloudflare.
 
+## Screenshots
+
+Fictional demo data; captures from the real mobile UI.
+
+<table>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/home.png" width="210" alt="Mobile home showing workspaces and sessions"><br><sub><b>Your workspaces, in your pocket</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/home-menu.png" width="210" alt="Workspace menu with new chat, files, rename and remove"><br><sub><b>Quick actions on every workspace</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/live-process.png" width="210" alt="Live reasoning and tool steps grouped under one running process"><br><sub><b>Follow thinking and tool calls live</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/completed-process.png" width="210" alt="Full-width answer with the completed process folded into one row"><br><sub><b>Full-width answer, one tidy “已完成” row</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/prompt-editor.png" width="210" alt="Optimized prompt shown in full above the feedback bar"><br><sub><b>Refine a draft, with every line visible</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/directory-picker.png" width="210" alt="Computer folder picker with drives, breadcrumbs and absolute path"><br><sub><b>Pick any computer folder as a workspace</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/new-workspace.png" width="210" alt="New conversation sheet after registering a workspace"><br><sub><b>Register and start chatting immediately</b></sub></td>
+<td align="center"><img src="https://raw.githubusercontent.com/XimfengYao/dsh-mobile-ui/main/docs/screenshots/prompt-editor-undo.png" width="210" alt="Original draft restored in full after undo"><br><sub><b>Undo restores the original draft in full</b></sub></td>
+</tr>
+</table>
+
+The same images are listed in [screenshots.json](screenshots.json) for the DSH plugin directory. They contain fictional demo workspaces and conversations, never real user data.
+
 ## Features
 
 - **Pair once, stay paired** — single-use seven-day pairing tickets, hashed credentials at rest, device list and immediate revocation.

@@ -1,9 +1,10 @@
 [
+  "docs/screenshots/home.png",
   "docs/screenshots/home-menu.png",
   "docs/screenshots/live-process.png",
   "docs/screenshots/completed-process.png",
+  "docs/screenshots/prompt-editor.png",
   "docs/screenshots/directory-picker.png",
   "docs/screenshots/new-workspace.png",
-  "docs/screenshots/prompt-editor.png",
   "docs/screenshots/prompt-editor-undo.png"
 ]
