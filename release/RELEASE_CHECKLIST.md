@@ -1,0 +1,41 @@
+# @maplebytes/dsh-mobile-ui v0.7.3 Release Checklist
+
+Repository: https://github.com/XimfengYao/dsh-mobile-ui  
+Package: `@maplebytes/dsh-mobile-ui@0.7.3`  
+Contact: 987846224@qq.com  
+License: MIT
+
+## Local verified
+
+- [x] v0.7.2 remained private; new public candidate is v0.7.3.
+- [x] Optimizer implementation and prompt text rewritten from scratch; old upstream template removed from source and built host.
+- [x] MIT copyright holder and contact filled.
+- [x] `THIRD_PARTY_NOTICES.md` generated with 37 runtime packages and credited upstream MIT notices.
+- [x] Provenance record, README English/Chinese, privacy, security, changelog and DSH detail pages present.
+- [x] Brand/name `@maplebytes/dsh-mobile-ui` used in package, Cordis client/host names, admin/PWA headings, README and submission material.
+- [x] GitHub repository URL `XimfengYao/dsh-mobile-ui` and QQ contact email set in npm metadata.
+- [x] `npm pack --dry-run` audited: 216 files, ~3.19 MB tarball, no private roadmap, tests, research, artifacts or stale hashed bundles.
+- [x] Sanitized screenshots and GitHub-hosted raster icons generated from project assets/mock fixtures.
+- [x] Clean isolated profile installed `maplebytes-dsh-mobile-ui-0.7.3.tgz`; service health reported `{"ok":true,"name":"@maplebytes/dsh-mobile-ui","version":"0.7.3"}`.
+- [x] `npm run verify` / release check run locally.
+
+## Requires account holders' publish credentials or UI
+
+- [ ] Commit and push this clean source tree to `XimfengYao/dsh-mobile-ui` on branch `main`.
+- [ ] Enable GitHub private vulnerability reporting and branch protection as desired.
+- [ ] Publish `@maplebytes/dsh-mobile-ui@0.7.3` from the audited tarball/tag to npm with public access. `npm whoami` is currently unauthenticated on this machine.
+- [ ] Add GitHub topic `dsh-plugin` to the repository.
+- [ ] Verify npm page has MIT license, correct repository link, `dsh-plugin` keywords and no stale v0.7.2.
+- [ ] Wait until repository age is at least one day (directory automated rule). Repository creation was observed at 2026-12-29T07:43:41Z.
+- [ ] Fork `awesome-dsh-plugin/awesome-dsh-plugin`, add `data/plugins/XimfengYao__dsh-mobile-ui.yml` from `release/awesome-dsh-plugin/`, submit PR with `release/PR_BODY.md`; do not edit generated README.
+- [ ] After merge verify listing on awesome-dsh-plugin.com and dsh-market.
+
+## Post-publication install verification
+
+```sh
+dsh plugin --profile <fresh-profile> add @maplebytes/dsh-mobile-ui@0.7.3
+node <dsh-install>/lib/bin.js <profile> --host 127.0.0.1 --no-open
+curl http://127.0.0.1:32188/healthz
+```
+
+Pnpm may defer versions published less than about 24 hours earlier unless the exact version is named. Never paste npm/GitHub credentials into chat or repository files.

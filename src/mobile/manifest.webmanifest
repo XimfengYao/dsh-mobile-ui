@@ -1,0 +1,17 @@
+{
+  "name": "@maplebytes/dsh-mobile-ui · DeepSeek Harness",
+  "short_name": "@maplebytes/dsh-mobile-ui",
+  "description": "Continue DeepSeek Harness conversations and review artifacts from your phone.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "lang": "zh-CN",
+  "categories": ["productivity", "developer tools"],
+  "icons": [
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

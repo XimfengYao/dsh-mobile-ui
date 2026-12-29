@@ -1,0 +1,95 @@
+{
+  "name": "@maplebytes/dsh-mobile-ui",
+  "version": "0.7.3",
+  "description": "Mobile PWA for DeepSeek Harness with persistent pairing, workspace tools, artifact previews, and optional Cloudflare Tunnel access.",
+  "license": "MIT",
+  "author": "@maplebytes/dsh-mobile-ui <987846224@qq.com>",
+  "homepage": "https://github.com/XimfengYao/dsh-mobile-ui#readme",
+  "bugs": {
+    "url": "https://github.com/XimfengYao/dsh-mobile-ui/issues",
+    "email": "987846224@qq.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XimfengYao/dsh-mobile-ui.git"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "mobile",
+    "pwa",
+    "cloudflare-tunnel"
+  ],
+  "type": "module",
+  "icon": "./icon.svg",
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+  },
+  "exports": {
+    ".": "./dist/host/index.js",
+    "./client": "./dist/client/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "locale",
+    "docs/DETAIL.*.md",
+    "docs/screenshots",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "PRIVACY.md",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "screenshots.json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "scripts": {
+    "clean": "node scripts/clean-dist.mjs",
+    "prebuild": "npm run clean",
+    "build:host": "esbuild src/host/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=dist/host/index.js --log-level=warning --banner:js=\"import { createRequire as __dshCreateRequire } from 'node:module'; const require = __dshCreateRequire(import.meta.url);\"",
+    "build:client": "esbuild src/client/index.tsx --bundle --platform=browser --target=es2022 --format=cjs --jsx=automatic --external:react --external:react/jsx-runtime --external:react-dom --minify --outfile=dist/client/bundle.cjs --log-level=warning && node scripts/wrap-client.mjs",
+    "build:mobile": "esbuild src/mobile/main.tsx --bundle --format=esm --splitting --platform=browser --target=es2022 --jsx=automatic --minify --outdir=dist/mobile/assets --entry-names=[name] --chunk-names=chunks/[name]-[hash] --asset-names=assets/[name]-[hash] --public-path=/assets/ --define:process.env.NODE_ENV=\\\"production\\\" --log-level=warning && node scripts/finalize-mobile.mjs",
+    "build": "npm run build:host && npm run build:client && npm run build:mobile",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node scripts/test.mjs",
+    "verify": "npm run typecheck && npm run build && npm test && npm run release:check",
+    "notices": "node scripts/generate-notices.mjs",
+    "release:check": "node scripts/release-check.mjs",
+    "prepack": "npm run build && npm run release:check"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.6",
+    "highlight.js": "^11.11.1",
+    "lucide-react": "^0.468.0",
+    "marked": "^15.0.7",
+    "pdfjs-dist": "^5.1.91",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "esbuild": "^0.25.2",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.8.3"
+  }
+}

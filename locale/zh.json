@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH 移动 Web",
+    "description": "通过自己的 Cloudflare 域名，用手机 PWA 安全地继续 DSH 对话并预览产物。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

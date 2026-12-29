@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH Mobile Web",
+    "description": "Continue DSH conversations and preview artifacts from a mobile PWA through your own Cloudflare hostname.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}
