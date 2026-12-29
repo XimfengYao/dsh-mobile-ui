@@ -30,8 +30,9 @@ License: MIT
 ## Requires account holders' publish credentials or UI
 
 - [ ] Enable branch protection/rulesets for `main` as desired.
-- [ ] Publish `@maplebytes/dsh-mobile-ui@0.7.3` from the audited tarball/tag to npm with public access. `npm whoami` is currently unauthenticated on this machine.
-- [ ] Verify npm page has MIT license, correct repository link, `dsh-plugin` keywords and no stale v0.7.2.
+- [x] Published `@maplebytes/dsh-mobile-ui@0.7.3` publicly at `2026-12-29T08:34:12.425Z`; npm `dist-tags.latest` is `0.7.3`. The `0.0.0-stage` entry created at `08:31:03Z` is an npm staged-publishing placeholder, not the latest release and not installable as the release target.
+- [x] Registry verification: `version=0.7.3`, MIT, author/contact, DSH `>=0.2.0-rc.1`, Node `>=22.13.0`, repository/homepage and `gitHead=695195683b0de5cb314dc4c7424e6f21c42a675b`. Registry tarball is byte-identical to local audited tgz (SHA-1 `6d3379f47922523d2521c21a6a2d1ebf649923ef`, 3,229,837 bytes, 218 files).
+- [x] Installed the published package directly from npm with exact version `@maplebytes/dsh-mobile-ui@0.7.3` into a fresh isolated DSH profile. Health returned `{"ok":true,"name":"@maplebytes/dsh-mobile-ui","version":"0.7.3"}`; branded shell, hashed JS, patched PDF worker and manifest were served correctly.
 - [ ] Wait until repository age is at least one day (directory automated rule). Repository creation was observed at 2026-12-29T07:43:41Z.
 - [ ] Fork `awesome-dsh-plugin/awesome-dsh-plugin`, add `data/plugins/XimfengYao__dsh-mobile-ui.yml` from `release/awesome-dsh-plugin/`, submit PR with `release/PR_BODY.md`; do not edit generated README.
 - [ ] After merge verify listing on awesome-dsh-plugin.com and dsh-market.
