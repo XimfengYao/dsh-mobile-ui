@@ -23,6 +23,11 @@ All notable changes to `@maplebytes/dsh-mobile-ui` are documented here. Versions
 - Composer auto-grow after optimizer replacement/undo and soft-keyboard viewport changes.
 - Updated offline Cloudflare tutorial to the current `Networking → Tunnels → Create Tunnel` flow while noting the older menu path.
 
+### DSH compatibility
+
+- Widened `engines.dsh` to `>=0.2.0-rc.1` (previously `<0.4.0-0` starting at `0.3.0-rc.2`).
+- Added DSH 0.2.x compatibility fallbacks: model catalog via `sessionController.modelCatalog()`, and `{sessionId, workspaceRoot}` scope construction for legacy `workspaceFiles` reads. Workspace management, session operations and prompt submission were exercised on a real isolated DSH `0.2.0-rc.1`; `0.3.0-rc.2` remains verified. Details and limits are in `docs/COMPATIBILITY.md`.
+
 ## Earlier private versions
 
 Private builds 0.1.x–0.7.2 were used for development/testing only and are not part of the public release history or npm distribution.

@@ -21,6 +21,8 @@ License: MIT
 - [x] `npm run verify` / release check run locally.
 - [x] GitHub Dependabot found GHSA-hq66-cqwq-w95j in PDF.js 5.7.284; upgraded to 6.5.438, regenerated notices and confirmed `npm audit` reports 0 vulnerabilities.
 - [x] Final patched tarball reinstalled into a fresh isolated DSH profile: health returned `@maplebytes/dsh-mobile-ui` 0.7.3; worker served from dist; previewing the sample PDF rendered a 716×926 canvas with non-empty ink using PDF.js 6 (Markdown and sandboxed HTML previews also passed).
+- [x] DSH compatibility widened to `>=0.2.0-rc.1`; legacy model-catalog (`sessionController.modelCatalog`) and workspace-file scope fallbacks added and unit-tested.
+- [x] Packaged v0.7.3 installed on real isolated DSH `0.2.0-rc.1`: pairing, home/chat PWA, model picker, session create/rename, prompt accepted/cancel, workspace create/rename/delete, file list/read/raw and local link resolution verified. Optimizer reached the real host LLM route and returned the expected missing-provider-credential error in the clean profile. Details in `docs/COMPATIBILITY.md`.
 - [x] GitHub repository description/homepage set, private vulnerability reporting and dependency vulnerability alerts enabled.
 - [x] GitHub topic `dsh-plugin` added through the authenticated GitHub API.
 - [x] Public repository state verified through GitHub API (README, LICENSE MIT, package.json and release files present on `main`).

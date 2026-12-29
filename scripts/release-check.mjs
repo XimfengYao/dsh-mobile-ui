@@ -24,9 +24,9 @@ ok(pkg.homepage === `${REPO}#readme`, 'homepage points to the repository README'
 ok(pkg.bugs?.url === `${REPO}/issues` && pkg.bugs?.email === EMAIL, 'issue tracker and security/contact email are consistent')
 ok(Array.isArray(pkg.keywords) && pkg.keywords.includes('dsh-plugin'), 'keywords include dsh-plugin')
 ok(pkg.dsh?.bundle?.patch === './cordis.patch.yml', 'DSH bundle patch is declared')
-ok(pkg.engines?.node === '>=22.13.0' && pkg.engines?.dsh === '>=0.3.0-rc.2 <0.4.0-0', 'Node and DSH ranges are explicit and match the patched PDF.js toolchain')
+ok(pkg.engines?.node === '>=22.13.0' && pkg.engines?.dsh === '>=0.2.0-rc.1', 'Node and DSH ranges are explicit (DSH supported from 0.2.0-rc.1)')
 
-const requiredFiles = ['dist', 'locale', 'docs/DETAIL.*.md', 'docs/screenshots', 'icon.svg', 'cordis.patch.yml', 'README.md', 'README.zh.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'PRIVACY.md', 'SECURITY.md', 'CHANGELOG.md', 'screenshots.json']
+const requiredFiles = ['dist', 'locale', 'docs/DETAIL.*.md', 'docs/COMPATIBILITY.md', 'docs/PROVENANCE.md', 'docs/screenshots', 'icon.svg', 'cordis.patch.yml', 'README.md', 'README.zh.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'PRIVACY.md', 'SECURITY.md', 'CHANGELOG.md', 'screenshots.json']
 for (const f of requiredFiles) ok(pkg.files?.includes(f), `publish files include ${f}`)
 ok(!pkg.files?.includes('docs'), 'private/internal docs directory is not published wholesale')
 ok(!existsSync(join(root, 'docs/ROADMAP.md')), 'private internal roadmap is not in public docs')
@@ -51,6 +51,7 @@ ok(text('PRIVACY.md').includes('User-Agent') && text('PRIVACY.md').includes('not
 ok(/prompt editor/i.test(text('PRIVACY.md')) && /model charges apply|may incur/i.test(text('PRIVACY.md')), 'privacy notice discloses auxiliary model prompt processing/cost')
 ok(text('CHANGELOG.md').includes('## [0.7.3]'), 'changelog records v0.7.3')
 ok(text('docs/PROVENANCE.md').includes('clean rewrite'), 'provenance record documents original optimizer rewrite')
+ok(text('docs/COMPATIBILITY.md').includes('0.2.0-rc.1') && text('docs/COMPATIBILITY.md').includes('0.3.0-rc.2'), 'compatibility matrix documents both verified host generations')
 
 // No source marker from the removed upstream template or unsafe internal personal paths.
 const sourceFiles = []

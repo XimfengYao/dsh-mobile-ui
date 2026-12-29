@@ -25,7 +25,7 @@
   "icon": "./icon.svg",
   "engines": {
     "node": ">=22.13.0",
-    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+    "dsh": ">=0.2.0-rc.1"
   },
   "exports": {
     ".": "./dist/host/index.js",
@@ -38,6 +38,8 @@
     "dist",
     "locale",
     "docs/DETAIL.*.md",
+    "docs/COMPATIBILITY.md",
+    "docs/PROVENANCE.md",
     "docs/screenshots",
     "icon.svg",
     "cordis.patch.yml",

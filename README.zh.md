@@ -21,7 +21,7 @@
 ## 环境要求
 
 - Node.js 22.13 或更新版本。
-- DeepSeek Harness `>=0.3.0-rc.2 <0.4.0-0`（已在 DSH 0.3.0-rc.2 验证）。
+- DeepSeek Harness `>=0.2.0-rc.1`。打包后的 v0.7.3 已在 DSH `0.2.0-rc.1` 与 `0.3.0-rc.2` 实测，兼容矩阵与可选服务降级见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 - 现代手机浏览器；远程访问需要自有域名及独立管理的 Cloudflare Named Tunnel。
 
 ## 安装

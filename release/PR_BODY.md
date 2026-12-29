@@ -16,6 +16,7 @@ Self-hosted mobile PWA for DeepSeek Harness with single-use pairing, live conver
 ## Declared bundle and release checks
 
 - `package.json` declares `dsh.bundle.patch: "./cordis.patch.yml"` and the matching DSH client entry.
+- Declared host range is `engines.dsh: ">=0.2.0-rc.1"`; packaged v0.7.3 was exercised on real DSH `0.2.0-rc.1` and `0.3.0-rc.2`. Legacy model-catalog and workspace-file API fallbacks are documented in `docs/COMPATIBILITY.md`.
 - Package identity uses the `@maplebytes/dsh-mobile-ui` scope/name; Cordis row ID is `maplebytes-dsh-mobile-ui` and resolves `@maplebytes/dsh-mobile-ui`.
 - `npm pack --dry-run` contains the built `dist/`, `cordis.patch.yml`, README (English and Chinese), MIT `LICENSE`, `THIRD_PARTY_NOTICES.md`, privacy/security policy and seven sanitized demo screenshots.
 - Automated tests, TypeScript check, clean build, `release:check`, tarball install into an isolated DSH profile and runtime health check passed for 0.7.3.

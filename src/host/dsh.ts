@@ -32,7 +32,7 @@ export interface FollowFrameLike {
 
 const enc = new TextEncoder()
 
-/** Thin, capability-probed facade over Host services of DSH 0.3.0-rc.2. */
+/** Thin, capability-probed facade over Host services; DSH 0.2.x and 0.3.x compatible. */
 /** Local job registry reports a non-zero process exit as `completed` plus exitCode; surface it as failed for mobile. */
 export function normalizedJobStatus(status: string, exitCode?: number): string {
   if (status === 'completed' && typeof exitCode === 'number' && exitCode !== 0) return 'failed'
@@ -229,8 +229,16 @@ export class DshAdapter {
   }
 
   async modelCatalog(): Promise<ModelCatalogDto> {
-    const mc = this.require('modelController')
-    const raw = await this.call(() => mc.catalog())
+    // DSH 0.3 moved the catalog to modelController.catalog(). DSH 0.2.x
+    // exposes the same response through sessionController.modelCatalog().
+    const mc = this.service('modelController')
+    const raw = mc && typeof mc.catalog === 'function'
+      ? await this.call(() => mc.catalog())
+      : await this.call(() => {
+          const sc = this.require('sessionController')
+          if (typeof sc.modelCatalog !== 'function') throw new DshError('unavailable', 503, '当前 DSH 没有提供模型目录服务')
+          return sc.modelCatalog()
+        })
     const groups = Array.isArray(raw?.groups) ? raw.groups : []
     return {
       default: normalizeSelection(raw?.default),
@@ -488,31 +496,27 @@ export class DshAdapter {
   }
 
   async listFiles(sessionId: string, path = '.'): Promise<unknown> {
-    const wf = this.require('workspaceFiles')
     const signal = AbortSignal.timeout(20_000)
-    const scope = await this.call(() => wf.scopeOf(sessionId, signal))
+    const { wf, scope } = await this.workspaceScope(sessionId, signal)
     if (!scope) throw new DshError('session/not-found', 404, '会话不存在')
     return this.call(() => wf.list(scope, path, signal))
   }
 
   async statFile(sessionId: string, path: string): Promise<{ absolutePath: string; version: string; bytes?: number }> {
-    const wf = this.require('workspaceFiles')
     const signal = AbortSignal.timeout(20_000)
-    const scope = await this.call(() => wf.scopeOf(sessionId, signal))
+    const { wf, scope } = await this.workspaceScope(sessionId, signal)
     if (!scope) throw new DshError('session/not-found', 404, '会话不存在')
     return this.call(() => wf.stat(scope, path, signal))
   }
 
   async readFileText(sessionId: string, path: string, range: { offset?: number; limit?: number } = {}, signal = AbortSignal.timeout(30_000)): Promise<{ absolutePath: string; version: string; offset: number; text: string; lines: number; eof: boolean }> {
-    const wf = this.require('workspaceFiles')
-    const scope = await this.call(() => wf.scopeOf(sessionId, signal))
+    const { wf, scope } = await this.workspaceScope(sessionId, signal)
     if (!scope) throw new DshError('session/not-found', 404, '会话不存在')
     return this.call(() => wf.read(scope, path, range, signal))
   }
 
   async readFileBytes(sessionId: string, path: string, options: { range?: { offset?: number; length?: number }; baseFile?: string } = {}, signal = AbortSignal.timeout(60_000)): Promise<{ absolutePath: string; version: string; data: Uint8Array; offset: number; eof: boolean; bytes?: number }> {
-    const wf = this.require('workspaceFiles')
-    const scope = await this.call(() => wf.scopeOf(sessionId, signal))
+    const { wf, scope } = await this.workspaceScope(sessionId, signal)
     if (!scope) throw new DshError('session/not-found', 404, '会话不存在')
     return this.call(() => wf.readBytes(scope, path, options, signal))
   }
@@ -537,9 +541,8 @@ export class DshAdapter {
     }
     target = target.replace(/\\/g, '/')
     if (!target) throw new DshError('bad-request', 400, '链接路径为空')
-    const wf = this.require('workspaceFiles')
     const signal = AbortSignal.timeout(20_000)
-    const scope = await this.call(() => wf.scopeOf(sessionId, signal))
+    const { wf, scope } = await this.workspaceScope(sessionId, signal)
     if (!scope?.workspaceRoot) throw new DshError('session/not-found', 404, '当前会话没有可浏览的工作区')
     const root = resolvePath(scope.workspaceRoot)
     const absolute = /^[A-Za-z]:\//.test(target) || target.startsWith('/') || target.startsWith('//')
@@ -556,9 +559,8 @@ export class DshAdapter {
   }
 
   private async resolveWorkspaceFile(sessionId: string, relativePath: string, signal = AbortSignal.timeout(30_000)): Promise<{ wf: any; scope: any; absolutePath: string; stat: { absolutePath: string; version: string; bytes?: number } }> {
-    const wf = this.require('workspaceFiles')
+    const { wf, scope } = await this.workspaceScope(sessionId, signal)
     const safe = normalizeWorkspaceRelativePath(relativePath)
-    const scope = await this.call(() => wf.scopeOf(sessionId, signal))
     if (!scope?.workspaceRoot) throw new DshError('session/not-found', 404, '会话工作区不存在')
     const root = resolvePath(scope.workspaceRoot)
     const candidate = resolvePath(root, ...safe.split('/'))
@@ -568,6 +570,31 @@ export class DshAdapter {
     const resolved = resolvePath(stat.absolutePath)
     if (!isWithinRoot(root, resolved) || resolved === root) throw new DshError('forbidden', 403, '该路径指向工作区之外')
     return { wf, scope, absolutePath: resolved, stat: { absolutePath: resolved, version: String(stat.version ?? ''), ...(typeof stat.bytes === 'number' ? { bytes: stat.bytes } : {}) } }
+  }
+
+  /**
+   * DSH 0.3's workspaceFiles exposes scopeOf(sessionId). DSH 0.2.x instead
+   * accepts a plain { sessionId, workspaceRoot } scope, derived here from the
+   * session's durable cwd without activating the agent.
+   */
+  private async workspaceScope(sessionId: string, signal: AbortSignal): Promise<{ wf: any; scope: any }> {
+    const wf = this.require('workspaceFiles')
+    if (typeof wf.scopeOf === 'function') return { wf, scope: await this.call(() => wf.scopeOf(sessionId, signal)) }
+    const controller = this.require('sessionController')
+    let cwd: string | undefined
+    try {
+      const listed = await controller.list({}, AbortSignal.timeout(10_000))
+      const raw = Array.isArray(listed?.items) ? listed.items.find((s: any) => String(s?.sessionId ?? s?.id ?? '') === sessionId) : undefined
+      cwd = typeof raw?.cwd === 'string' && raw.cwd ? raw.cwd : undefined
+    } catch { /* try resolving the session header below */ }
+    if (!cwd) {
+      try {
+        const agent = await this.resolveAgent(sessionId)
+        const value = agent?.session?.header?.cwd ?? agent?.session?.cwd ?? agent?.header?.cwd
+        if (typeof value === 'string' && value) cwd = value
+      } catch { /* fall through to not available */ }
+    }
+    return { wf, scope: cwd ? { sessionId, workspaceRoot: cwd } : undefined }
   }
 
   async readWorkspaceText(sessionId: string, relativePath: string, range: { offset?: number; limit?: number } = {}, signal = AbortSignal.timeout(30_000)): Promise<{ absolutePath: string; version: string; offset: number; text: string; lines: number; eof: boolean; bytes?: number }> {
@@ -655,9 +682,8 @@ export class DshAdapter {
   }
 
   async renderOfficePdf(sessionId: string, path: string, signal: AbortSignal): Promise<{ data: Uint8Array; missingFonts: string[]; absolutePath: string; version: string }> {
-    const wf = this.require('workspaceFiles')
     const office = this.require('officeKit')
-    const scope = await this.call(() => wf.scopeOf(sessionId, signal))
+    const { scope } = await this.workspaceScope(sessionId, signal)
     if (!scope) throw new DshError('session/not-found', 404, '会话不存在')
     return this.call(() => office.render(scope, path, 'foreground', signal))
   }

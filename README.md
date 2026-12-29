@@ -21,7 +21,7 @@ A self-hosted mobile PWA for [DeepSeek Harness](https://github.com/deepseek-ai/d
 ## Requirements
 
 - Node.js 22.13 or newer.
-- DeepSeek Harness `>=0.3.0-rc.2 <0.4.0-0` (verified against DSH 0.3.0-rc.2).
+- DeepSeek Harness `>=0.2.0-rc.1`. Packaged v0.7.3 was exercised on DSH `0.2.0-rc.1` and `0.3.0-rc.2`; see [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the tested feature matrix and optional-service fallbacks.
 - A modern mobile browser. Optional remote access needs your own domain and independently managed Cloudflare Named Tunnel.
 
 ## Install
