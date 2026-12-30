@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-@maplebytes/dsh-mobile-ui 0.7.3 is licensed under the MIT License in the root LICENSE file.
+@maplebytes/dsh-mobile-ui 0.7.4 is licensed under the MIT License in the root LICENSE file.
 The distribution also contains or adapts the following third-party works. Their licenses apply to those works; this notice does not change the license of the project as a whole.
 
 ## Credited upstream projects
@@ -45,6 +45,36 @@ Use in this project: an earlier private revision adapted its auxiliary prompt-op
 MIT License
 
 Copyright (c) 2026 lklkuu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### DeepSeek Harness voice-input client
+
+Source: https://github.com/deepseek-ai/deepseek-harness — `@deepseek-ai/dsh-experimental-client-ui-voice-input`
+
+Use in this project: `src/mobile/voice.ts` adapts the browser microphone capture, mono downmix/resampling and PCM16 WAV encoding approach from that optional DSH package so the standalone PWA can submit recordings to DSH speech services. The surrounding mobile UI, conditional capability probe, upload route, automatic prompt editing and fallbacks are maintained in this repository. DSH is not bundled as a runtime dependency.
+
+```text
+MIT License
+
+Copyright (c) 2026 DeepSeek
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

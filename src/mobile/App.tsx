@@ -8,13 +8,13 @@ import {
 } from 'lucide-react'
 import type {
   ArtifactRefDto, DeviceView, ModelCatalogDto, ModelSelectionDto, PendingInteractionDto,
-  QuestionDto, SessionSummaryDto, TimelineImageDto, TimelineItemDto, TimelineSnapshotDto, TimelineStateDto,
+  QuestionDto, SessionSummaryDto, TimelineImageDto, TimelineItemDto, TimelineSnapshotDto, TimelineStateDto, VoiceStatusDto,
   WorkspaceDto,
 } from '../contracts/protocol.ts'
 import {
   answerInteraction, api, applyPatch, applySnapshot, applyState, cancelTurn, connectStream,
   createSession, createWorkspace, deleteWorkspace, deviceName, executeCommand, forkSession, getArtifactManifest, getCommands, getHistory, getJobOutput, getJobs, getModels, getPresets, getReferences, getSessionAuth, getSubagents, killJob,
-  listArtifacts, listSessions, listWorkspaces, logout, onUnauthorized, optimizePrompt, prependHistory, redeemTicket, timelineImageUrl,
+  getVoiceStatus, listArtifacts, listSessions, listWorkspaces, logout, onUnauthorized, optimizePrompt, prependHistory, redeemTicket, timelineImageUrl, transcribeVoice,
   renameSession, renameWorkspace, resolveConversationLink, selectModel, sendPrompt, updateQueue, uploadAttachment, type BootMeta, type CommandInfo, type ConversationLinkTarget,
 } from './api.ts'
 import { ArtifactViewer } from './ArtifactViewer.tsx'
@@ -24,6 +24,7 @@ import { artifactsForLatestTurn } from './artifacts-scope.ts'
 import { groupTimelineItems, processGroupActive } from './process-groups.ts'
 import { DirectoryPickerOverlay, WorkspaceActionsSheet } from './WorkspaceTools.tsx'
 import { fitComposerInput } from './composer-size.ts'
+import { appendTranscript, captureFailureText, formatRecordingTime, voiceNotReadyText, VoiceCaptureError, VoiceRecorder, wavBase64 } from './voice.ts'
 
 function ago(ts: number): string {
   const diff = Math.max(0, Date.now() - ts)
@@ -326,6 +327,17 @@ function ChatScreen({ session, sessionId, childSessions = [], parentSession, onB
   const [text, setText] = useState('')
   const textRef = useRef('')
   const optimizeAbortRef = useRef<AbortController | null>(null)
+  const [voiceStatus, setVoiceStatus] = useState<VoiceStatusDto | null>(null)
+  const [voiceStage, setVoiceStage] = useState<'idle' | 'starting' | 'recording' | 'transcribing'>('idle')
+  const [voiceError, setVoiceError] = useState('')
+  const [voiceElapsed, setVoiceElapsed] = useState(0)
+  const voiceRecorderRef = useRef<VoiceRecorder | null>(null)
+  const voiceAbortRef = useRef<AbortController | null>(null)
+  const voiceClockRef = useRef<number | undefined>(undefined)
+  const voiceLimitRef = useRef({ seconds: 120, bytes: 4 * 1024 * 1024 })
+  const voiceBusyRef = useRef(false)
+  const voiceFinishRef = useRef<() => void>(() => undefined)
+  const voiceFinishingRef = useRef(false)
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState('')
   const [mode, setMode] = useState<'queue' | 'steer'>('queue')
@@ -354,6 +366,36 @@ function ChatScreen({ session, sessionId, childSessions = [], parentSession, onB
 
   useEffect(() => { textRef.current = text }, [text])
   useEffect(() => () => { optimizeAbortRef.current?.abort() }, [])
+  useEffect(() => { voiceBusyRef.current = voiceStage !== 'idle' }, [voiceStage])
+  useEffect(() => {
+    let disposed = false
+    const load = async () => {
+      try {
+        const next = await getVoiceStatus()
+        // Keep the active capture controls stable while the PC service is in
+        // use; polling resumes updating the entry as soon as it settles.
+        if (!disposed && !voiceBusyRef.current) setVoiceStatus(next)
+      } catch { /* optional PC capability; absence/network blips never block chat */ }
+    }
+    void load()
+    const onVisible = () => { if (document.visibilityState === 'visible') void load() }
+    document.addEventListener('visibilitychange', onVisible)
+    const timer = window.setInterval(onVisible, 30_000)
+    return () => {
+      disposed = true
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+  useEffect(() => () => {
+    voiceAbortRef.current?.abort()
+    voiceAbortRef.current = null
+    if (voiceClockRef.current !== undefined) window.clearInterval(voiceClockRef.current)
+    voiceClockRef.current = undefined
+    const recorder = voiceRecorderRef.current
+    voiceRecorderRef.current = null
+    if (recorder) void recorder.dispose()
+  }, [])
   useEffect(() => { if (optimizedDraft && text !== optimizedDraft.optimized) setOptimizedDraft(null) }, [text, optimizedDraft])
   const fitComposer = useCallback(() => {
     const ta = inputRef.current
@@ -468,9 +510,9 @@ function ChatScreen({ session, sessionId, childSessions = [], parentSession, onB
   const removeDraft = (key: string) => setDrafts((old) => { const d = old.find((x) => x.key === key); if (d?.previewUrl) URL.revokeObjectURL(d.previewUrl); return old.filter((x) => x.key !== key) })
   const uploading = drafts.some((d) => d.status === 'uploading')
   const readyDrafts = drafts.filter((d) => d.status === 'ready' && d.receiptId)
-  const optimizeDraft = async () => {
+  const optimizeDraft = async (voiceSource?: string) => {
     if (optimizing) { optimizeAbortRef.current?.abort(); return }
-    const source = textRef.current
+    const source = voiceSource ?? textRef.current
     if (!source.trim()) return
     setOptimizeError(''); setOptimizedDraft(null)
     const controller = new AbortController()
@@ -498,6 +540,110 @@ function ChatScreen({ session, sessionId, childSessions = [], parentSession, onB
       if (optimizeAbortRef.current === controller) { optimizeAbortRef.current = null; setOptimizing(false) }
     }
   }
+  const clearVoiceClock = () => {
+    if (voiceClockRef.current !== undefined) window.clearInterval(voiceClockRef.current)
+    voiceClockRef.current = undefined
+  }
+  const finishVoice = async () => {
+    const recorder = voiceRecorderRef.current
+    if (!recorder || voiceFinishingRef.current) return
+    voiceFinishingRef.current = true
+    clearVoiceClock()
+    setVoiceElapsed(recorder.elapsedMs())
+    setVoiceStage('transcribing')
+    const controller = new AbortController()
+    voiceAbortRef.current = controller
+    let spoken = ''
+    try {
+      // Trim to the smaller of DSH's advertised duration/byte limits before
+      // building base64, so mobile recordings never exceed Host intake.
+      const { seconds, bytes } = voiceLimitRef.current
+      const clippedSeconds = Math.max(0.05, Math.min(seconds, (bytes - 44) / 32000))
+      const wav = await recorder.stop(clippedSeconds)
+      voiceRecorderRef.current = null
+      if (controller.signal.aborted) return
+      const result = await transcribeVoice(wavBase64(wav), controller.signal)
+      if (controller.signal.aborted) return
+      spoken = result.text.trim()
+      if (!spoken) { setVoiceError('没有识别到语音内容，请靠近麦克风后重试'); return }
+      const combined = appendTranscript(textRef.current, spoken)
+      textRef.current = combined
+      setText(combined)
+      setOptimizedDraft(null)
+      setOptimizeError('')
+      setVoiceError('')
+      inputRef.current?.focus()
+    } catch (error: any) {
+      if (controller.signal.aborted || error?.code === 'voice/cancelled') setVoiceError('')
+      else if (error instanceof VoiceCaptureError) setVoiceError(captureFailureText(error))
+      else setVoiceError(error?.message || '语音识别失败，请重试；已识别的文字不会丢失')
+    } finally {
+      if (voiceRecorderRef.current) {
+        const pending = voiceRecorderRef.current
+        voiceRecorderRef.current = null
+        void pending.dispose()
+      }
+      if (voiceAbortRef.current === controller) voiceAbortRef.current = null
+      clearVoiceClock()
+      voiceFinishingRef.current = false
+      setVoiceStage('idle')
+      setVoiceElapsed(0)
+    }
+    // A failed organiser never discards the raw transcript already in the box.
+    if (spoken && !controller.signal.aborted) await optimizeDraft(textRef.current)
+  }
+  voiceFinishRef.current = () => { void finishVoice() }
+  const tapVoice = async () => {
+    if (voiceStage === 'starting') return
+    if (voiceStage === 'recording') { void finishVoice(); return }
+    if (voiceStage === 'transcribing') { voiceAbortRef.current?.abort(); return }
+    if (voiceStage !== 'idle' || sending || uploading) return
+    setVoiceError('')
+    // Starting dictation replaces any pending optimisation of the old draft.
+    optimizeAbortRef.current?.abort()
+    setOptimizedDraft(null)
+    setOptimizeError('')
+    let status: VoiceStatusDto | null = null
+    try { status = await getVoiceStatus() } catch { /* handled below */ }
+    if (!status) { setVoiceError('无法确认电脑端语音输入状态，请检查连接后重试'); return }
+    setVoiceStatus(status)
+    if (!status.enabled) { setVoiceError('电脑端当前未开启语音输入'); return }
+    if (!status.ready) { setVoiceError(voiceNotReadyText(status)); return }
+    setVoiceStage('starting')
+    voiceFinishingRef.current = false
+    const recorder = new VoiceRecorder()
+    voiceRecorderRef.current = recorder
+    try {
+      await recorder.start((error) => {
+        if (voiceRecorderRef.current !== recorder) return
+        voiceRecorderRef.current = null
+        clearVoiceClock()
+        setVoiceStage('idle')
+        setVoiceElapsed(0)
+        const message = captureFailureText(error)
+        if (message) setVoiceError(message)
+      })
+      if (voiceRecorderRef.current !== recorder) { await recorder.dispose(); return }
+      const duration = Math.max(1, Math.min(300, status.maxDurationSeconds))
+      voiceLimitRef.current = { seconds: duration, bytes: Math.max(32048, status.maxAudioBytes) }
+      setVoiceElapsed(0)
+      setVoiceStage('recording')
+      voiceClockRef.current = window.setInterval(() => {
+        if (voiceRecorderRef.current === recorder) setVoiceElapsed(recorder.elapsedMs())
+      }, 250)
+      window.setTimeout(() => {
+        if (voiceRecorderRef.current === recorder) voiceFinishRef.current()
+      }, duration * 1000)
+    } catch (error) {
+      if (voiceRecorderRef.current === recorder) voiceRecorderRef.current = null
+      await recorder.dispose()
+      clearVoiceClock()
+      setVoiceStage('idle')
+      setVoiceElapsed(0)
+      const message = error instanceof VoiceCaptureError ? captureFailureText(error) : '无法启动麦克风录音，请重试'
+      if (message) setVoiceError(message)
+    }
+  }
   const undoOptimizeDraft = () => {
     if (!optimizedDraft) return
     optimizeAbortRef.current?.abort()
@@ -510,7 +656,7 @@ function ChatScreen({ session, sessionId, childSessions = [], parentSession, onB
   }
   const send = async () => {
     const value = text.trim()
-    if ((!value && !readyDrafts.length) || sending || uploading || drafts.some((d) => d.status === 'error')) return
+    if (voiceStage !== 'idle' || (!value && !readyDrafts.length) || sending || uploading || drafts.some((d) => d.status === 'error')) return
     optimizeAbortRef.current?.abort()
     setOptimizedDraft(null); setOptimizeError('')
     setSending(true); setSendError('')
@@ -635,17 +781,29 @@ function ChatScreen({ session, sessionId, childSessions = [], parentSession, onB
           {optimizedDraft || optimizeError ? <div className={`optimize-feedback ${optimizeError ? 'error' : 'success'}`} role="status" aria-live="polite">
             {optimizeError ? <><CircleAlert size={14} /><span>{optimizeError}</span><button type="button" onClick={() => setOptimizeError('')} aria-label="关闭优化错误提示"><X size={13} /></button></> : <><Sparkles size={14} /><span>已优化为更清晰的提示词，尚未发送</span><button type="button" className="optimize-undo" onClick={undoOptimizeDraft}>撤销</button></>}
           </div> : null}
+          {voiceStage !== 'idle' ? <div className={`voice-status ${voiceStage}`} role="status" aria-live="polite">
+            {voiceStage === 'recording' ? <span className="voice-pulse" aria-hidden="true" /> : <LoaderCircle size={14} className="spin" />}
+            <span>{voiceStage === 'starting' ? '正在请求麦克风权限…' : voiceStage === 'recording' ? `正在聆听 ${formatRecordingTime(voiceElapsed)}` : '正在识别语音…'}</span>
+            {voiceStage === 'recording' ? <span className="voice-wave" aria-hidden="true"><i /><i /><i /><i /></span> : null}
+            <button type="button" className="voice-status-action" onClick={() => { if (voiceStage === 'recording') void finishVoice(); else if (voiceStage === 'transcribing') voiceAbortRef.current?.abort() }} disabled={voiceStage === 'starting'}>{voiceStage === 'recording' ? '完成并识别' : voiceStage === 'transcribing' ? '取消' : ''}</button>
+          </div> : null}
+          {voiceError ? <div className="voice-status error" role="alert">
+            <CircleAlert size={14} /><span>{voiceError}</span><button type="button" onClick={() => setVoiceError('')} aria-label="关闭语音提示"><X size={13} /></button>
+          </div> : null}
           <div className="composer-toolbar">
             <input ref={fileInputRef} type="file" multiple hidden onChange={(e) => { if (e.target.files?.length) { addFiles(e.target.files); e.target.value = '' } }} aria-label="选择图片或文件" />
             <button type="button" className="tool-chip" onClick={() => fileInputRef.current?.click()} aria-label="添加图片或文件" title="添加图片或文件" disabled={drafts.length >= 8}><Paperclip size={17} /></button>
             <button type="button" className="tool-chip model" onClick={() => setModelOpen(true)}><span className="model-spark">✦</span><span>{shortModel(state?.model)}</span><ChevronDown size={13} /></button>
             {running ? <button type="button" className="mode-toggle" onClick={() => setMode((m) => m === 'queue' ? 'steer' : 'queue')} title="切换发送方式">{mode === 'queue' ? '排队' : '插话'}</button> : null}
-            <button type="button" className={`optimize-btn ${optimizing ? 'is-running' : ''}`} onClick={() => void optimizeDraft()} disabled={!optimizing && (!text.trim() || sending)} aria-label={optimizing ? '正在优化提示词，点击取消' : '优化输入框中的提示词'} aria-busy={optimizing ? 'true' : 'false'} title={optimizing ? '点击取消优化' : !text.trim() ? '先输入需要优化的提示词' : '用当前会话模型优化输入内容（只改写草稿，不会发送消息；会调用模型）'}>
+            <button type="button" className={`optimize-btn ${optimizing ? 'is-running' : ''}`} onClick={() => void optimizeDraft()} disabled={voiceStage !== 'idle' || (!optimizing && (!text.trim() || sending))} aria-label={optimizing ? '正在优化提示词，点击取消' : '优化输入框中的提示词'} aria-busy={optimizing ? 'true' : 'false'} title={optimizing ? '点击取消优化' : voiceStage !== 'idle' ? '请先结束语音输入' : !text.trim() ? '先输入需要优化的提示词' : '用当前会话模型优化输入内容（只改写草稿，不会发送消息；会调用模型）'}>
               {optimizing ? <LoaderCircle size={14} className="spin" /> : <Sparkles size={14} />}<span>{optimizing ? '优化中' : '优化'}</span>
             </button>
+            {voiceStatus?.enabled ? <button type="button" className={`tool-chip voice-btn ${voiceStage === 'recording' ? 'is-recording' : ''} ${voiceStage === 'transcribing' ? 'is-transcribing' : ''} ${voiceStatus.ready ? '' : 'is-unready'}`} onClick={() => void tapVoice()} disabled={sending || uploading} aria-label={voiceStage === 'recording' ? '结束语音输入并识别' : voiceStage === 'transcribing' ? '取消语音识别' : voiceStage === 'starting' ? '正在请求麦克风权限' : voiceStatus.ready ? '语音输入，识别后自动优化' : '检查电脑端语音输入状态'} aria-pressed={voiceStage === 'recording'} title={voiceStage === 'recording' ? '点击完成并识别（随后自动优化）' : voiceStage === 'transcribing' ? '点击取消识别' : voiceStatus.ready ? '语音输入：结束后自动整理并填入输入框' : '电脑端已开启语音输入，点击查看状态'}>
+              {voiceStage === 'starting' || voiceStage === 'transcribing' ? <LoaderCircle size={17} className="spin" /> : voiceStage === 'recording' ? <Square size={13} fill="currentColor" /> : <Mic size={17} />}
+            </button> : null}
             <span className="toolbar-space" />
             {running ? <button type="button" className="stop-btn" onClick={() => void stop()} aria-label="停止生成"><Square size={14} fill="currentColor" /></button> : null}
-            <button type="button" className="send-btn" disabled={(!text.trim() && !readyDrafts.length) || sending || uploading || drafts.some((d) => d.status === 'error')} onClick={() => void send()} aria-label="发送">{sending ? <LoaderCircle className="spin" size={18} /> : <ArrowUp size={19} strokeWidth={2.3} />}</button>
+            <button type="button" className="send-btn" disabled={voiceStage !== 'idle' || (!text.trim() && !readyDrafts.length) || sending || uploading || drafts.some((d) => d.status === 'error')} onClick={() => void send()} aria-label="发送">{sending ? <LoaderCircle className="spin" size={18} /> : <ArrowUp size={19} strokeWidth={2.3} />}</button>
           </div>
         </div>
         <div className="composer-caption"><span>{running ? (mode === 'queue' ? '当前任务完成后发送' : '在当前步骤之后插话') : '回复由 DeepSeek Harness 生成，请检查关键结果'}</span><span>{state?.usage?.outputTokens ? `${state.usage.outputTokens} tok` : ''}</span></div>

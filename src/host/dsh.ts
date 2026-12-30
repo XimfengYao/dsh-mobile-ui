@@ -5,6 +5,8 @@ import type {
   SessionPendingInteraction,
   SessionSummaryDto,
   TimelineImageDto,
+  VoiceStatusDto,
+  VoiceTranscriptionDto,
 } from './types-internal.ts'
 import { basename, posix, relative as relativePath, resolve as resolvePath, sep } from 'node:path'
 import {
@@ -78,8 +80,9 @@ export class DshAdapter {
     const names = [
     'sessionController', 'modelController', 'workspaceRegistry', 'workspaceController', 'workspaceFiles',
       'workspaceChanges', 'userQuestions', 'fileUploads', 'fileReferences', 'commands',
-      'goals', 'planMode', 'jobs', 'jobController', 'subagents', 'sessionStatus',
-      'officeKit', 'attachments', 'agents', 'skills', 'sessionSkillCatalog',
+    'goals', 'planMode', 'jobs', 'jobController', 'subagents', 'sessionStatus',
+    'officeKit', 'attachments', 'agents', 'skills', 'sessionSkillCatalog',
+    'speechController', 'speechToText',
     ]
     return Object.fromEntries(names.map((name) => [name, this.has(name)]))
   }
@@ -692,10 +695,116 @@ export class DshAdapter {
     return this.service('workspaceChanges')
   }
 
+  /**
+   * Mirror the PC's optional voice-input bundle. No service means the feature
+   * is off; the mobile UI must not offer its own unrelated speech provider.
+   */
+  async voiceStatus(): Promise<VoiceStatusDto> {
+    const controller = this.service('speechController')
+    const registry = this.service('speechToText')
+    const unavailable = (phase: string): VoiceStatusDto => ({ enabled: true, ready: false, phase, maxDurationSeconds: 120, maxAudioBytes: 4 * 1024 * 1024 })
+    if (!controller && !registry) return { enabled: false, ready: false, maxDurationSeconds: 120, maxAudioBytes: 4 * 1024 * 1024 }
+    let catalog: Record<string, any>
+    try {
+      if (controller && typeof controller.catalog === 'function') catalog = asRecord(await Promise.resolve(controller.catalog()))
+      else if (registry && typeof registry.snapshot === 'function') catalog = asRecord(await Promise.resolve(registry.snapshot()))
+      else return unavailable('unavailable')
+    } catch {
+      // The PC plugin is mounted but its current discovery failed. Keep the
+      // entry visible (the user enabled voice input) and explain on tap.
+      return unavailable('failed')
+    }
+    const providers = Array.isArray(catalog.providers) ? catalog.providers.filter(isRecord) : []
+    const selection = asRecord(catalog.selection)
+    const selectedId = asString(selection.providerId, '')
+    const selected = providers.find((p: Record<string, any>) => asString(asRecord(p.info).id, asString(p.id, '')) === selectedId) ?? (selectedId ? undefined : providers[0])
+    const info: Record<string, any> = selected ? { ...asRecord(selected.info), ...selected } : {}
+    const preparation = selected ? asRecord(selected.preparation) : undefined
+    const phase = selected ? asString(preparation?.phase, 'ready') : 'unavailable'
+    const ready = Boolean(selected) && VOICE_RECORDABLE_PHASES.has(phase)
+    const duration = asNumber(catalog.maxDurationSeconds, 120)
+    const bytes = asNumber(catalog.maxAudioBytes, 4 * 1024 * 1024)
+    const id = asString(info?.id, selectedId)
+    const name = asString(info?.name, id)
+    const location = info?.location === 'host-local' ? 'host-local' as const : info?.location === 'cloud' ? 'cloud' as const : undefined
+    return {
+      enabled: true,
+      ready,
+      ...(selected && id ? { provider: { id, name, ...(location ? { location } : {}) } } : {}),
+      phase,
+      ...(typeof selection.language === 'string' && selection.language ? { language: selection.language } : {}),
+      maxDurationSeconds: Number.isFinite(duration) && duration > 0 ? Math.min(300, Math.floor(duration)) : 120,
+      maxAudioBytes: Number.isFinite(bytes) && bytes >= 44 ? Math.floor(bytes) : 4 * 1024 * 1024,
+    }
+  }
+
+  /** Transcribe one complete 16 kHz mono PCM16 WAV using the PC's selected DSH provider. */
+  async transcribeVoice(audioBase64: string, signal: AbortSignal): Promise<VoiceTranscriptionDto> {
+    const controller = this.service('speechController')
+    if (!controller || typeof controller.transcribe !== 'function') {
+      if (!this.service('speechToText')) throw new DshError('voice/disabled', 409, '电脑端尚未开启语音输入')
+      throw new DshError('voice/unavailable', 503, '当前 DSH 版本不支持移动端语音转写')
+    }
+    try {
+      const catalog = asRecord(typeof controller.catalog === 'function' ? await Promise.resolve(controller.catalog()) : {})
+      const selection = asRecord(catalog.selection)
+      const request: Record<string, unknown> = { audioBase64 }
+      // Pin the provider/language currently selected on the PC so a settings
+      // change during recording cannot redirect an in-flight utterance.
+      if (typeof selection.providerId === 'string' && selection.providerId) request.providerId = selection.providerId
+      if (typeof selection.language === 'string' && selection.language) request.language = selection.language
+      const value = asRecord(await controller.transcribe(request, signal))
+      const text = asString(value.text, '').trim()
+      const audioSeconds = asNumber(value.audioSeconds, NaN)
+      const inferenceSeconds = asNumber(value.inferenceSeconds, NaN)
+      return {
+        ok: true,
+        text,
+        ...(Number.isFinite(audioSeconds) ? { audioSeconds } : {}),
+        ...(Number.isFinite(inferenceSeconds) ? { inferenceSeconds } : {}),
+      }
+    } catch (error) {
+      throw voiceError(error, signal)
+    }
+  }
+
   /** TextEncoder is kept here for follow-up binary protocol work without importing DOM libs in Host. */
   encode(value: string): Uint8Array {
     return enc.encode(value)
   }
+}
+
+const VOICE_RECORDABLE_PHASES = new Set(['ready', 'standby', 'waking'])
+
+function asRecord(value: unknown): Record<string, any> {
+  return isRecord(value) ? value : {}
+}
+
+/** Keep provider diagnostics out of the phone UI; route by stable DSH failure codes. */
+function voiceError(error: unknown, signal?: AbortSignal): DshError {
+  if (error instanceof DshError) return error
+  const value = asRecord(error)
+  const code = asString(value.code, '')
+  const details = asRecord(value.details)
+  const failure = asString(details.code, asString(value.failureCode, ''))
+  const diagnostic = `${code} ${failure} ${error instanceof Error ? error.message : ''}`.toLowerCase()
+  if (signal?.aborted || /cancel|abort/.test(`${code} ${failure}`.toLowerCase())) return new DshError('voice/cancelled', 409, '语音识别已取消')
+  if (failure === 'invalid-audio' || /invalid-audio|encoding-or-size/.test(code) || /audio.*(?:invalid|exceeds|size)|invalid.*(?:wav|audio)|canonical base64/.test(diagnostic)) {
+    return new DshError('voice/invalid-audio', 400, '录音为空、格式不受支持或超过时长限制，请重新录制')
+  }
+  const messages: Record<string, [string, number, string]> = {
+    'sign-in-required': ['voice/sign-in-required', 409, '电脑端语音识别尚未准备好：请先在 DSH 电脑端登录 DeepSeek，或完成本地语音模型准备'],
+    'api-key-invalid': ['voice/api-key', 409, '电脑端语音识别的 DeepSeek 凭据无效，请在 DSH 电脑端检查账号或 API Key'],
+    'rate-limited': ['voice/rate-limited', 429, '语音识别请求过于频繁，请稍后再试'],
+    'quota-exceeded': ['voice/quota', 402, '电脑端语音识别额度不足，请在 DSH 电脑端检查账号或切换识别服务'],
+    'service-unavailable': ['voice/unavailable', 503, '当前无法连接电脑端的语音识别服务，请稍后重试或在电脑端切换识别模型'],
+    'timeout': ['voice/timeout', 504, '语音识别超时，请重试或缩短录音'],
+    'service-error': ['voice/failed', 502, '电脑端语音识别失败，请稍后重试'],
+  }
+  const known = messages[failure]
+  if (known) return new DshError(known[0], known[1], known[2])
+  if (/timeout|timedout/.test(code)) return new DshError('voice/timeout', 504, '语音识别超时，请重试或缩短录音')
+  return new DshError('voice/failed', 502, '电脑端语音识别失败，请稍后重试')
 }
 
 function firstNonEmpty(...values: unknown[]): string {

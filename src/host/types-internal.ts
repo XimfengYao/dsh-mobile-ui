@@ -5,6 +5,8 @@ export type {
   ModelSelectionDto,
   SessionSummaryDto,
   TimelineImageDto,
+  VoiceStatusDto,
+  VoiceTranscriptionDto,
 } from '../contracts/protocol.ts'
 
 export type SessionPendingInteraction = 'approval' | 'question' | 'other'

@@ -1,6 +1,6 @@
 # Source and License Provenance
 
-Last reviewed: 2026-12-29 for `@maplebytes/dsh-mobile-ui` v0.7.3.
+Last reviewed: 2026-12-30 for `@maplebytes/dsh-mobile-ui` v0.7.4. The v0.7.3 prompt-editor rewrite below remains unchanged.
 
 This file records the provenance review used before the first public release. Private v0.7.2 and earlier builds are not public releases.
 
@@ -36,6 +36,12 @@ An earlier private prototype was inspired by `lklkuu/dsh-prompt-optimizer` v0.1.
 - Referenced as the earlier inspiration for an auxiliary DSH optimizer call.
 - v0.7.3 optimizer implementation/text is an original rewrite as described above.
 - The upstream MIT copyright notice and full permission text are reproduced in `THIRD_PARTY_NOTICES.md`.
+
+### DeepSeek Harness voice-input client — MIT
+
+- `src/mobile/voice.ts` adapts the approach of DSH's optional `@deepseek-ai/dsh-experimental-client-ui-voice-input` package for microphone capture, mono downmix/resampling to 16 kHz and PCM16 WAV encoding. It was rewritten for this standalone PWA so the phone can submit a canonical WAV to the DSH services already running on the PC.
+- The mobile Host and client add their own capability probe, conditional icon, recording/error UI, authenticated upload route, transcript composition, automatic prompt-editor invocation and undo/fallback behavior. DSH itself is not bundled as an npm runtime dependency of this project.
+- The upstream MIT notice, Copyright (c) 2026 DeepSeek, is reproduced in `THIRD_PARTY_NOTICES.md`.
 
 ## Runtime npm dependencies
 

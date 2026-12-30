@@ -48,3 +48,13 @@ curl http://127.0.0.1:32188/healthz
 ```
 
 Pnpm may defer versions published less than about 24 hours earlier unless the exact version is named. Never paste npm/GitHub credentials into chat or repository files.
+
+## v0.7.4 — mobile voice input + automatic prompt refinement (2026-12-30)
+
+- [x] PC enablement probe uses real DSH `speechController` / `speechToText` services; absent services return `enabled:false` and render no microphone.
+- [x] Mobile captures with browser MediaRecorder, decodes/downmixes/resamples locally to canonical 16 kHz mono PCM16 WAV; audio is uploaded only after the user stops, never streamed during capture or stored by the plugin.
+- [x] Recognized speech appends to the live draft, then automatically calls the existing prompt optimizer with the current model; undo restores the raw recognized draft. Optimizer failure, empty recognition, cancelled recognition, missing browser support and denied microphone permission preserve usable state and show Chinese guidance.
+- [x] Unit + browser verification: `73/73` node tests, `402` release assertions, TypeScript and clean build pass. Real Edge fake-microphone E2E confirmed canonical WAV header/base64, PC-off hides icon, ready flow auto-optimizes, undo recovers raw speech, existing draft is preserved, optimizer failure keeps raw text, empty recognition makes no optimizer call, and denied permission uploads nothing.
+- [x] Packaged candidate installed into fresh isolated DSH `0.3.0-rc.2`. Without optional voice bundle: both speech services false and `/voice/status` `enabled:false`. With bundle enabled: both true, selected host-local `sensevoice-local`, phase `unprepared`, limits 120 s / 4 MiB; real WAV POST reached the speech controller and returned localized recognition failure on the unprepared clean profile.
+- [x] Privacy/security docs disclose microphone audio, PC-selected local/cloud recognizer routing, possible cloud duration billing, automatic model draft processing, no recording storage and HTTPS requirement. DeepSeek MIT attribution added for adapted capture/resampling approach.
+- [ ] Publish `@maplebytes/dsh-mobile-ui@0.7.4` to npm (account requires 2FA/OTP), verify registry tarball and update GitHub release / plugin-directory PR notes.

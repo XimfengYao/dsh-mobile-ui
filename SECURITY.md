@@ -2,7 +2,7 @@
 
 ## Scope and supported versions
 
-Security fixes are provided for the latest published version of `@maplebytes/dsh-mobile-ui` in this repository. Older or privately modified versions receive fixes on a best-effort basis only. Current release: **0.7.3**.
+Security fixes are provided for the latest published version of `@maplebytes/dsh-mobile-ui` in this repository. Older or privately modified versions receive fixes on a best-effort basis only. Current release: **0.7.4**.
 
 This plugin runs inside DeepSeek Harness with the permissions of your DSH process. A paired phone can read sessions and workspace files and can trigger agent actions exposed by DSH. Treat pairing credentials, the DSH account and the host computer as one trust boundary.
 
@@ -25,6 +25,7 @@ Do **not** open a public issue containing a live pairing link, ticket, credentia
 - Do not paste Cloudflare connector tokens, model API keys or DSH credentials into the public URL field, issues, screenshots or logs.
 - Use a supported Node.js release and DSH version, update dependencies, and restrict who can log into the computer/server hosting DSH.
 - A Cloudflare-tunneled deployment is not end-to-end encrypted against Cloudflare; evaluate whether that trust model fits your data before exposing sensitive content.
+- Microphone access is requested by the phone browser only after an explicit tap on the voice button shown when the PC DSH voice service exists. The browser needs a secure context (HTTPS or localhost). Audio is sent only to the paired DSH Host, which forwards it to the PC-selected recognizer; the plugin neither persists recordings nor supplies speech-provider credentials. Grant microphone permission only to an origin you control, and remember that cloud recognition plus automatic prompt editing send content to the configured providers.
 
 ## Security model and limitations
 

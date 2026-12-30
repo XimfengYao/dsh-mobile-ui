@@ -12,10 +12,11 @@ const pkg = JSON.parse(text('package.json'))
 const NAME = '@maplebytes/dsh-mobile-ui'
 const EMAIL = '987846224@qq.com'
 const REPO = 'https://github.com/XimfengYao/dsh-mobile-ui'
+const RELEASE = '0.7.4'
 
 // Release identity.
 ok(pkg.name === NAME, 'package name is the unique scoped brand')
-ok(pkg.version === '0.7.3', 'first public release is v0.7.3')
+ok(pkg.version === RELEASE, `current release is v${RELEASE}`)
 ok(pkg.private !== true, 'package is publishable (private is not true)')
 ok(pkg.license === 'MIT', 'package license is MIT')
 ok(pkg.author === `${NAME} <${EMAIL}>`, 'author name and contact email are consistent')
@@ -45,11 +46,12 @@ for (const rel of ['README.md', 'README.zh.md', 'docs/DETAIL.en.md', 'docs/DETAI
 }
 for (const rel of ['PRIVACY.md', 'SECURITY.md']) {
   ok(text(rel).includes(EMAIL), `${rel} carries the contact email`)
-  ok(text(rel).includes('0.7.3'), `${rel} states the supported/current version`)
+  ok(text(rel).includes(RELEASE), `${rel} states the supported/current version`)
 }
 ok(text('PRIVACY.md').includes('User-Agent') && text('PRIVACY.md').includes('not end-to-end'), 'privacy notice discloses device metadata and Cloudflare TLS boundary')
 ok(/prompt editor/i.test(text('PRIVACY.md')) && /model charges apply|may incur/i.test(text('PRIVACY.md')), 'privacy notice discloses auxiliary model prompt processing/cost')
-ok(text('CHANGELOG.md').includes('## [0.7.3]'), 'changelog records v0.7.3')
+ok(/voice input/i.test(text('PRIVACY.md')) && /host-local/i.test(text('PRIVACY.md')) && /audio duration/i.test(text('PRIVACY.md')), 'privacy notice discloses voice recording, selected providers and possible audio billing')
+ok(text('CHANGELOG.md').includes('## [0.7.3]') && text('CHANGELOG.md').includes(`## [${RELEASE}]`), `changelog records v${RELEASE} and the first public release`)
 ok(text('docs/PROVENANCE.md').includes('clean rewrite'), 'provenance record documents original optimizer rewrite')
 ok(text('docs/COMPATIBILITY.md').includes('0.2.0-rc.1') && text('docs/COMPATIBILITY.md').includes('0.3.0-rc.2'), 'compatibility matrix documents both verified host generations')
 
@@ -93,7 +95,7 @@ for (const [path, meta] of Object.entries(lock.packages ?? {})) {
   ok(notices.includes(`### ${name} ${meta.version}`), `THIRD_PARTY_NOTICES.md includes ${name}@${meta.version}`)
 }
 ok(runtimeCount >= 30, `license inventory covers the runtime closure (${runtimeCount} installed packages)`)
-ok(notices.includes('Copyright (c) 2026 WNLUO') && notices.includes('Copyright (c) 2026 lklkuu'), 'credited MIT upstream notices retain their copyright lines')
+ok(notices.includes('Copyright (c) 2026 WNLUO') && notices.includes('Copyright (c) 2026 lklkuu') && notices.includes('Copyright (c) 2026 DeepSeek'), 'credited MIT upstream notices retain their copyright lines')
 ok(!/GNU AFFERO|\bAGPL\b/.test(notices), 'third-party notices contain no AGPL license text')
 
 // Built artifact identity and cleanliness.

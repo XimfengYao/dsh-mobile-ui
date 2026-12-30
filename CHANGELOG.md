@@ -2,6 +2,19 @@
 
 All notable changes to `@maplebytes/dsh-mobile-ui` are documented here. Versions before 0.7.3 were private pre-release builds and are not published npm releases.
 
+## [0.7.4] - 2026-12-30
+
+### Mobile voice input with automatic prompt refinement
+
+- The composer conditionally shows a microphone only when DSH on the paired computer has its optional voice-input services (`speechController` / `speechToText`) enabled. With the PC feature off, the mobile PWA adds no microphone entry and no independent speech provider.
+- Tapping the microphone requests browser permission and records locally; no speech is streamed while recording. Stopping captures the microphone audio, decodes and resamples it on the phone, and uploads one canonical 16 kHz mono PCM16 WAV only when recognition starts. DSH records no audio as a Session event; this plugin does not persist recordings.
+- Transcription reuses the PC's selected DSH provider and language. Cloud and local availability, credentials, quotas and billing therefore follow the existing DSH voice-input configuration instead of a separate mobile key. Failure codes are translated into clear inline guidance.
+- Recognized text is appended to the live draft without discarding typed context. Once recognition finishes, the plugin automatically invokes the existing prompt editor with the current conversation model and replaces only the input box with the organized result. Undo restores the raw recognized draft; an empty transcript, model/optimizer failure, cancellation or a later manual edit never discards recognized words.
+- Recording UI shows permission/record/transcribe states, elapsed time, a stop-and-recognize action, cancel while transcribing, and dismissible microphone or recognition errors. Send and manual optimization are disabled while audio capture or transcription is active.
+- Added unit coverage for Host capability gating, readiness phases, WAV encoding, draft joining and localized error mapping, plus a real-browser fake-microphone flow covering disabled PC voice, recording, automatic optimization, undo, existing-draft preservation, optimizer fallback, empty recognition and denied permission.
+- Added DeepSeek's MIT notice to [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the adapted WAV capture/resampling approach.
+- READMEs now show the eight-image screenshot gallery (the already-published v0.7.3 npm tarball remains immutable) and disclose voice audio/model-processing data flows in [PRIVACY.md](PRIVACY.md).
+
 ## [0.7.3] - 2026-12-29
 
 ### First public open-source release candidate — MIT

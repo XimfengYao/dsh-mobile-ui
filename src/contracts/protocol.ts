@@ -299,3 +299,23 @@ export interface ConnectorGuide {
   lastExternalSeenAt?: number
   snippet: string
 }
+
+/** Capabilities of the DSH voice-input service already enabled on the paired PC. */
+export interface VoiceStatusDto {
+  /** False when DSH has no experimental voice-input service mounted. */
+  enabled: boolean
+  /** True only while the selected provider can accept a recording without setup. */
+  ready: boolean
+  provider?: { id: string; name: string; location?: 'host-local' | 'cloud' }
+  phase?: string
+  language?: string
+  maxDurationSeconds: number
+  maxAudioBytes: number
+}
+
+export interface VoiceTranscriptionDto {
+  ok: true
+  text: string
+  audioSeconds?: number
+  inferenceSeconds?: number
+}

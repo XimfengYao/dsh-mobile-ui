@@ -4,7 +4,7 @@
 
 A self-hosted mobile PWA for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH). Open your own DSH conversations from a phone, follow live answers and tool work, send prompts, answer approvals, preview workspace files and manage agent work while away from the desk.
 
-**Version 0.7.3 · MIT License · Contact: [987846224@qq.com](mailto:987846224@qq.com)**
+**Version 0.7.4 · MIT License · Contact: [987846224@qq.com](mailto:987846224@qq.com)**
 
 > Community project. Not affiliated with or endorsed by DeepSeek or Cloudflare.
 
@@ -39,12 +39,13 @@ The same images are listed in [screenshots.json](screenshots.json) for the DSH p
 - **Workspace tools** — create a conversation in any registered workspace, register a new workspace from any accessible computer folder, rename/remove registrations, and browse read-only workspace files.
 - **Artifact previews** — Markdown, syntax-highlighted code, images, sanitized HTML reports, PDF, CSV and read-only Office previews through DSH's existing preview capabilities.
 - **Prompt editor** — an optional auxiliary model call rewrites the draft for clarity while preserving intent. It never sends or saves the draft; changes can be undone.
+- **Voice on the go** — when DSH on your computer has the optional voice-input service enabled, the mobile composer shows a microphone. Dictation follows the PC's selected recognizer and language, appends the recognized text to your current draft, then automatically runs the prompt editor and places the result in the input box. Undo restores the raw recognized text; a failed or cancelled optimization leaves it in place for editing. If the PC service is off, get a clear setup hint instead of a hidden third-party recognizer. The microphone needs HTTPS (or localhost) and browser permission.
 - **Self-hosted remote access** — the Host listens only on loopback. You may expose it through your own Cloudflare Named Tunnel and a custom HTTPS hostname; the plugin never downloads or launches `cloudflared`.
 
 ## Requirements
 
 - Node.js 22.13 or newer.
-- DeepSeek Harness `>=0.2.0-rc.1`. Packaged v0.7.3 was exercised on DSH `0.2.0-rc.1` and `0.3.0-rc.2`; see [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the tested feature matrix and optional-service fallbacks.
+- DeepSeek Harness `>=0.2.0-rc.1`. Packaged v0.7.3 core flows were exercised on DSH `0.2.0-rc.1` and `0.3.0-rc.2`; v0.7.4+ exposes voice only when the optional PC speech services exist. See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the tested feature matrix and optional-service fallbacks.
 - A modern mobile browser. Optional remote access needs your own domain and independently managed Cloudflare Named Tunnel.
 
 ## Install
@@ -52,7 +53,7 @@ The same images are listed in [screenshots.json](screenshots.json) for the DSH p
 Install from npm through DSH Plugin Manager, or with the DSH CLI:
 
 ```sh
-dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.3
+dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.4
 ```
 
 Replace `web` with your DSH profile name. `pnpm` may defer very recent npm releases by default; naming the exact version is recommended for a new release. Restart DSH if the plugin manager requests it, then enable **手机访问 / Mobile**.

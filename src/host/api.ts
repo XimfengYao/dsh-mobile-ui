@@ -59,6 +59,23 @@ export async function handleApi(server: MobileWebServer, req: IncomingMessage, r
       server.json(res, 200, { catalog: await dsh.modelCatalog() })
       return true
     }
+    if (path === '/voice/status' && method === 'GET') {
+      server.json(res, 200, await dsh.voiceStatus())
+      return true
+    }
+    if (path === '/voice/transcribe' && method === 'POST') {
+      const body = await server.jsonBody(req, 8 * 1024 * 1024)
+      if (typeof body.audioBase64 !== 'string' || !body.audioBase64) throw new HttpError(400, 'bad_request', '缺少录音数据')
+      if (body.audioBase64.length > 6 * 1024 * 1024) throw new HttpError(413, 'too_large', '录音过长，请缩短后重试')
+      const abort = new AbortController()
+      const cancel = () => { if (!abort.signal.aborted) abort.abort() }
+      res.on('close', () => { if (!res.writableFinished) cancel() })
+      req.on('aborted', cancel)
+      const result = await dsh.transcribeVoice(body.audioBase64, abort.signal)
+      if (res.writableEnded || res.destroyed) return true
+      server.json(res, 200, result)
+      return true
+    }
     if (path === '/presets' && method === 'GET') {
       server.json(res, 200, { items: await dsh.agentPresets() })
       return true

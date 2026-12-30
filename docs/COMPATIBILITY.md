@@ -7,7 +7,7 @@
 | Host | Status | Evidence |
 |---|---|---|
 | DSH `0.2.0-rc.1` (lowest declared) | Supported — core mobile flow and version-specific fallbacks verified | Installed packaged `0.7.3` into a fresh isolated `0.2.0-rc.1` profile and launched its real `dsh web`; see below |
-| DSH `0.3.0-rc.2` | Supported — full development/acceptance baseline | Existing suite, browser flows and packaged isolated install |
+| DSH `0.3.0-rc.2` | Supported — full development/acceptance baseline, including optional voice-input integration | Existing suite, browser flows and packaged isolated installs with the voice bundle both enabled and absent |
 | Later DSH versions in `>=0.2.0-rc.1` | Allowed by the declared range; optional host services are detected at runtime | Future breaking API changes may require a new adapter; report with DSH version and logs |
 
 ## What was exercised on DSH 0.2.0-rc.1
@@ -31,6 +31,20 @@ Using the packaged tgz in a clean isolated DSH home, with its real `dsh web` ser
 - **Workspace management:** Both generations accept the same `workspaceController.create/rename/delete` requests. DSH 0.2.x returns `workspaceId`/`title` projections; the adapter already normalizes them to `id`/`name`.
 - **Llm and default model:** Both generations expose `agentDefaultModel.currentSelection()` and a compatible `llm.stream` request shape used by the auxiliary prompt editor.
 - **Optional features:** Missing services such as `officeKit`, `modelController`, or other newer-only modules do not prevent startup. Their endpoints return an unavailable error or an empty optional list; core chat requires only the session controller and supporting services present in the host.
+
+## Mobile voice input (v0.7.4+, optional DSH 0.3-family feature)
+
+The mobile PWA does not use the browser's Web Speech API or bundle a speech vendor. On authenticated chat mount, visibility refresh and voice tap, the Host checks its own DSH context for `speechController` (catalog, limits, selected provider, readiness) and falls back to `speechToText.snapshot()` for status when only the registry is present. If neither service exists, `/api/v1/voice/status` returns `enabled:false` and no microphone button is rendered.
+
+When the PC services exist, the phone records locally, resamples to canonical 16 kHz mono PCM16 WAV, and sends one authenticated `/api/v1/voice/transcribe` request only after the user stops. The Host calls the same `speechController.transcribe()` used by DSH's optional voice-input UI, pinning the PC-selected provider/language. The device therefore inherits the PC's configured local/cloud recognizer instead of introducing independent credentials or retention.
+
+Verified against the packaged candidate `0.7.4` installed into fresh isolated DSH `0.3.0-rc.2` homes:
+
+- **Voice bundle absent:** `/api/v1/meta` reported `speechController:false` and `speechToText:false`; `/api/v1/voice/status` returned `{"enabled":false,"ready":false,...}`. The matching browser flow with this response renders no microphone.
+- **Voice bundle present, fresh profile:** `/api/v1/meta` reported both services `true`; status returned `enabled:true`, the selected local provider `sensevoice-local` (`SenseVoiceSmall (INT8)`), language `auto`, phase `unprepared`, `ready:false`, and DSH's advertised limits (`120 s`, `4 MiB`). A canonical WAV POST reached the real speech controller and returned the plugin's localized generic recognition-failure response because this clean profile had not prepared a model.
+- **Real-browser capture/flow:** Edge with a fake microphone recorded production MediaRecorder output; the phone decoded and resampled it to a valid canonical 16 kHz mono PCM16 WAV (canonical base64), and the complete UI flow was exercised against a mock transcription/optimizer boundary: PC off → no icon; PC ready → record → transcribe → automatic optimize → undo to raw speech; existing typed text preserved; optimizer failure leaves raw speech editable; empty transcript is ignored without spending an optimizer call; denied microphone permission uploads nothing; enabled-but-unready PC service shows guidance and uploads nothing.
+
+Not exercised here: actual spoken-word accuracy of the isolated local model (the clean profile has no prepared model) or the operator's private PC voice configuration/audio hardware. Provider errors before a recording starts are avoided by readiness gating; if a model becomes unavailable after recording starts, the phone shows the localized failure and preserves the draft.
 
 ## Deployment-specific behavior and limits
 

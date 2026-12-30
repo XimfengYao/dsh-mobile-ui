@@ -4,7 +4,7 @@
 
 面向 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的自托管手机端 PWA。在手机上继续自己的 DSH 对话，实时查看回答、思考和工具过程，发送消息、处理审批、预览工作区文件并管理后台任务。
 
-**版本 0.7.3 · MIT 协议 · 联系邮箱：[987846224@qq.com](mailto:987846224@qq.com)**
+**版本 0.7.4 · MIT 协议 · 联系邮箱：[987846224@qq.com](mailto:987846224@qq.com)**
 
 > 社区开源项目，与 DeepSeek、Cloudflare 均无隶属关系，也未获得其官方背书。
 
@@ -39,12 +39,13 @@
 - **工作区管理**：快速新建会话、选择电脑任意可访问目录登记新工作区、重命名/移除登记、只读预览工作区文件。
 - **产物预览**：Markdown、代码高亮、图片、无脚本安全沙箱 HTML、PDF、CSV、Office 只读预览，复用 DSH 已有预览能力。
 - **提示词整理**：可选地调用会话当前模型整理输入框草稿，使目标更清楚；不发送对话、不写入会话记录，可随时撤销。
+- **随手语音输入**：电脑端 DSH 开启可选语音输入服务后，手机输入框工具栏才显示麦克风。听写沿用电脑端选择的识别服务和语言，将识别文字追加到当前草稿，结束后自动整理提示词并把结果放进输入框；撤销可恢复原始识别文字，整理失败或取消时保留原文继续编辑。电脑端未开启时不会偷偷启用其他第三方识别。麦克风需要 HTTPS（或 localhost）及浏览器权限。
 - **自托管远程访问**：Host 只监听回环地址；可使用你自己的 Cloudflare Named Tunnel 和 HTTPS 域名从手机访问，插件不下载、不启动 `cloudflared`。
 
 ## 环境要求
 
 - Node.js 22.13 或更新版本。
-- DeepSeek Harness `>=0.2.0-rc.1`。打包后的 v0.7.3 已在 DSH `0.2.0-rc.1` 与 `0.3.0-rc.2` 实测，兼容矩阵与可选服务降级见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
+- DeepSeek Harness `>=0.2.0-rc.1`。打包后的 v0.7.3 核心流程已在 DSH `0.2.0-rc.1` 与 `0.3.0-rc.2` 实测；v0.7.4+ 仅在电脑端提供可选语音服务时显示语音入口。兼容矩阵与可选服务降级见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 - 现代手机浏览器；远程访问需要自有域名及独立管理的 Cloudflare Named Tunnel。
 
 ## 安装
@@ -52,7 +53,7 @@
 可在 DSH 插件管理器中从 npm 安装，或执行：
 
 ```sh
-dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.3
+dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.4
 ```
 
 把 `web` 换成你的 DSH profile；若使用 npm 打包产物，也可把 `.tgz` 路径传给 `dsh plugin add`。插件管理器提示需要重启时请完整重启 DSH，再启用「手机访问」。pnpm 默认可能延迟选择最近 24 小时发布的版本，尝鲜新版本请指定精确版本号。
@@ -83,7 +84,7 @@ dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.3
 
 ## 隐私摘要
 
-`@maplebytes/dsh-mobile-ui` 在你的电脑上运行，不向作者发送遥测。会话、文件和模型数据由 DSH 在本地处理，并仅发送到你为 DSH 和隧道配置的目标。插件自身持久化配置及设备元数据（设备名、凭证哈希、时间戳、可选平台/User-Agent）。提示词整理会通过 DSH 将草稿发送给当前模型，可能产生正常模型费用。用途、存储位置、第三方与删除步骤详见 [PRIVACY.md](PRIVACY.md)。
+`@maplebytes/dsh-mobile-ui` 在你的电脑上运行，不向作者发送遥测。会话、文件和模型数据由 DSH 在本地处理，并仅发送到你为 DSH 和隧道配置的目标。插件自身持久化配置及设备元数据（设备名、凭证哈希、时间戳、可选平台/User-Agent）。语音输入只在点击结束后把录音交给电脑端 DSH 已选的识别服务；语音若使用云端识别可能按音频时长计费，手机不会保存录音。识别文字进入草稿后会自动调用提示词整理，把草稿发给当前模型，可能产生正常模型费用。用途、存储位置、第三方与删除步骤详见 [PRIVACY.md](PRIVACY.md)。
 
 ## 开发
 

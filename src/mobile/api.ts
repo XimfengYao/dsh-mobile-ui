@@ -1,7 +1,7 @@
 import type {
   ArtifactManifestDto, ArtifactRefDto, DeviceView, ModelCatalogDto, ModelSelectionDto,
   SessionSummaryDto, StreamFrame, TimelineItemDto, TimelinePatch, TimelineSnapshotDto,
-  TimelineStateDto, TimelineImageDto, WorkspaceDto,
+  TimelineStateDto, TimelineImageDto, VoiceStatusDto, VoiceTranscriptionDto, WorkspaceDto,
 } from '../contracts/protocol.ts'
 
 export class ApiError extends Error {
@@ -92,6 +92,10 @@ export const sendPrompt = (id: string, text: string, mode: 'queue' | 'steer' = '
 export interface PromptOptimizationResult { ok: true; text: string; model: string; outputTokens?: number }
 /** Rewrite the draft with the conversation's current model; this side-call never sends a chat message. */
 export const optimizePrompt = (sessionId: string, draft: string, signal?: AbortSignal) => api<PromptOptimizationResult>(`/sessions/${encodeURIComponent(sessionId)}/optimize-prompt`, { method: 'POST', json: { draft }, ...(signal ? { signal } : {}) })
+/** PC voice-input availability; `enabled:false` means DSH has no voice bundle mounted. */
+export const getVoiceStatus = (signal?: AbortSignal) => api<VoiceStatusDto>('/voice/status', { ...(signal ? { signal } : {}) })
+/** Upload one complete PCM16 WAV to the paired PC's selected DSH transcription provider. */
+export const transcribeVoice = (audioBase64: string, signal?: AbortSignal) => api<VoiceTranscriptionDto>('/voice/transcribe', { method: 'POST', json: { audioBase64 }, ...(signal ? { signal } : {}) })
 export const cancelTurn = (id: string) => api<{ ok: boolean }>(`/sessions/${encodeURIComponent(id)}/cancel`, { method: 'POST', json: {} })
 export const updateQueue = (id: string, itemId: string, action: 'remove' | 'steer' | { kind: 'edit'; text: string }) => api<{ ok: boolean }>(`/sessions/${encodeURIComponent(id)}/queue/${encodeURIComponent(itemId)}`, { method: 'POST', json: { action } })
 export const answerInteraction = (sessionId: string, interactionId: string, answers: { id: string; selected: string[]; custom?: string }[]) => api<{ ok: boolean; mode: string }>(`/sessions/${encodeURIComponent(sessionId)}/interactions/${encodeURIComponent(interactionId)}/answer`, { method: 'POST', json: { answers } })
