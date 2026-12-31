@@ -12,7 +12,7 @@ const pkg = JSON.parse(text('package.json'))
 const NAME = '@maplebytes/dsh-mobile-ui'
 const EMAIL = '987846224@qq.com'
 const REPO = 'https://github.com/XimfengYao/dsh-mobile-ui'
-const RELEASE = '0.7.4'
+const RELEASE = '0.7.5'
 
 // Release identity.
 ok(pkg.name === NAME, 'package name is the unique scoped brand')

@@ -2,7 +2,7 @@
 
 ## Scope and supported versions
 
-Security fixes are provided for the latest published version of `@maplebytes/dsh-mobile-ui` in this repository. Older or privately modified versions receive fixes on a best-effort basis only. Current release: **0.7.4**.
+Security fixes are provided for the latest published version of `@maplebytes/dsh-mobile-ui` in this repository. Older or privately modified versions receive fixes on a best-effort basis only. Current release: **0.7.5**.
 
 This plugin runs inside DeepSeek Harness with the permissions of your DSH process. A paired phone can read sessions and workspace files and can trigger agent actions exposed by DSH. Treat pairing credentials, the DSH account and the host computer as one trust boundary.
 

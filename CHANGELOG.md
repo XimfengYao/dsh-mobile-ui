@@ -2,6 +2,15 @@
 
 All notable changes to `@maplebytes/dsh-mobile-ui` are documented here. Versions before 0.7.3 were private pre-release builds and are not published npm releases.
 
+## [0.7.5] - 2026-12-31
+
+### Composer voice placement and PC-style stop/send control
+
+- Moved the conditional mobile voice button from beside Optimize to the right-hand action group, immediately before the primary Send/Stop button. It shares the same right alignment and keeps only the normal compact toolbar gap beside Send; on a 390 px viewport the running toolbar leaves a visibly larger gap after Optimize.
+- Replaced the separate running-only stop button with one rightmost primary control. While a turn is running, that slot renders the stop-square icon instead of the Send arrow; clicking it cancels the active run. When the run ends it morphs back to the Send arrow. No visible "终止"/"停止" text button is rendered, and the legacy `.stop-btn` style/control is removed.
+- Enter in the message box remains the keyboard send action (Shift+Enter newline, IME composition ignored). After a run ends, typing and pressing Enter sends immediately; while a run is active the existing Enter-based queue/steer behavior remains available. Accepted sends transition the primary slot back to Stop.
+- Added pure composer-action tests and a real Edge production-bundle E2E for geometry, icon-only running state, cancel request, return to Send, and Enter submission after completion.
+
 ## [0.7.4] - 2026-12-30
 
 ### Mobile voice input with automatic prompt refinement

@@ -4,7 +4,7 @@
 
 面向 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的自托管手机端 PWA。在手机上继续自己的 DSH 对话，实时查看回答、思考和工具过程，发送消息、处理审批、预览工作区文件并管理后台任务。
 
-**版本 0.7.4 · MIT 协议 · 联系邮箱：[987846224@qq.com](mailto:987846224@qq.com)**
+**版本 0.7.5 · MIT 协议 · 联系邮箱：[987846224@qq.com](mailto:987846224@qq.com)**
 
 > 社区开源项目，与 DeepSeek、Cloudflare 均无隶属关系，也未获得其官方背书。
 
@@ -53,7 +53,7 @@
 可在 DSH 插件管理器中从 npm 安装，或执行：
 
 ```sh
-dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.4
+dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.5
 ```
 
 把 `web` 换成你的 DSH profile；若使用 npm 打包产物，也可把 `.tgz` 路径传给 `dsh plugin add`。插件管理器提示需要重启时请完整重启 DSH，再启用「手机访问」。pnpm 默认可能延迟选择最近 24 小时发布的版本，尝鲜新版本请指定精确版本号。

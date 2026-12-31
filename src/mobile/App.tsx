@@ -24,6 +24,7 @@ import { artifactsForLatestTurn } from './artifacts-scope.ts'
 import { groupTimelineItems, processGroupActive } from './process-groups.ts'
 import { DirectoryPickerOverlay, WorkspaceActionsSheet } from './WorkspaceTools.tsx'
 import { fitComposerInput } from './composer-size.ts'
+import { composerPrimaryAction, isComposerSubmitKey } from './composer-actions.ts'
 import { appendTranscript, captureFailureText, formatRecordingTime, voiceNotReadyText, VoiceCaptureError, VoiceRecorder, wavBase64 } from './voice.ts'
 
 function ago(ts: number): string {
@@ -777,7 +778,7 @@ function ChatScreen({ session, sessionId, childSessions = [], parentSession, onB
             {d.status === 'error' ? <button type="button" className="draft-retry" onClick={() => void startUpload(d)} title="重试上传"><RefreshCw size={13} /></button> : null}
             <button type="button" className="draft-remove" onClick={() => removeDraft(d.key)} aria-label={`移除 ${d.name}`}><X size={13} /></button>
           </div>)}</div> : null}
-          <textarea ref={inputRef} value={text} rows={1} onChange={(e) => { const nextDraft = e.target.value; textRef.current = nextDraft; setText(nextDraft); if (optimizing) optimizeAbortRef.current?.abort() }} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send() } }} placeholder={running ? '补充要求，或排入下一条消息…' : '给智能体发消息…'} aria-label="消息输入框" />
+          <textarea ref={inputRef} value={text} rows={1} onChange={(e) => { const nextDraft = e.target.value; textRef.current = nextDraft; setText(nextDraft); if (optimizing) optimizeAbortRef.current?.abort() }} onKeyDown={(e) => { if (isComposerSubmitKey({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing })) { e.preventDefault(); void send() } }} placeholder={running ? '补充要求，或排入下一条消息…' : '给智能体发消息…'} aria-label="消息输入框" />
           {optimizedDraft || optimizeError ? <div className={`optimize-feedback ${optimizeError ? 'error' : 'success'}`} role="status" aria-live="polite">
             {optimizeError ? <><CircleAlert size={14} /><span>{optimizeError}</span><button type="button" onClick={() => setOptimizeError('')} aria-label="关闭优化错误提示"><X size={13} /></button></> : <><Sparkles size={14} /><span>已优化为更清晰的提示词，尚未发送</span><button type="button" className="optimize-undo" onClick={undoOptimizeDraft}>撤销</button></>}
           </div> : null}
@@ -798,12 +799,13 @@ function ChatScreen({ session, sessionId, childSessions = [], parentSession, onB
             <button type="button" className={`optimize-btn ${optimizing ? 'is-running' : ''}`} onClick={() => void optimizeDraft()} disabled={voiceStage !== 'idle' || (!optimizing && (!text.trim() || sending))} aria-label={optimizing ? '正在优化提示词，点击取消' : '优化输入框中的提示词'} aria-busy={optimizing ? 'true' : 'false'} title={optimizing ? '点击取消优化' : voiceStage !== 'idle' ? '请先结束语音输入' : !text.trim() ? '先输入需要优化的提示词' : '用当前会话模型优化输入内容（只改写草稿，不会发送消息；会调用模型）'}>
               {optimizing ? <LoaderCircle size={14} className="spin" /> : <Sparkles size={14} />}<span>{optimizing ? '优化中' : '优化'}</span>
             </button>
+            <span className="toolbar-space" />
             {voiceStatus?.enabled ? <button type="button" className={`tool-chip voice-btn ${voiceStage === 'recording' ? 'is-recording' : ''} ${voiceStage === 'transcribing' ? 'is-transcribing' : ''} ${voiceStatus.ready ? '' : 'is-unready'}`} onClick={() => void tapVoice()} disabled={sending || uploading} aria-label={voiceStage === 'recording' ? '结束语音输入并识别' : voiceStage === 'transcribing' ? '取消语音识别' : voiceStage === 'starting' ? '正在请求麦克风权限' : voiceStatus.ready ? '语音输入，识别后自动优化' : '检查电脑端语音输入状态'} aria-pressed={voiceStage === 'recording'} title={voiceStage === 'recording' ? '点击完成并识别（随后自动优化）' : voiceStage === 'transcribing' ? '点击取消识别' : voiceStatus.ready ? '语音输入：结束后自动整理并填入输入框' : '电脑端已开启语音输入，点击查看状态'}>
               {voiceStage === 'starting' || voiceStage === 'transcribing' ? <LoaderCircle size={17} className="spin" /> : voiceStage === 'recording' ? <Square size={13} fill="currentColor" /> : <Mic size={17} />}
             </button> : null}
-            <span className="toolbar-space" />
-            {running ? <button type="button" className="stop-btn" onClick={() => void stop()} aria-label="停止生成"><Square size={14} fill="currentColor" /></button> : null}
-            <button type="button" className="send-btn" disabled={voiceStage !== 'idle' || (!text.trim() && !readyDrafts.length) || sending || uploading || drafts.some((d) => d.status === 'error')} onClick={() => void send()} aria-label="发送">{sending ? <LoaderCircle className="spin" size={18} /> : <ArrowUp size={19} strokeWidth={2.3} />}</button>
+            <button type="button" className={`send-btn ${composerPrimaryAction(running) === 'stop' ? 'is-stop' : ''}`} disabled={!running && (voiceStage !== 'idle' || (!text.trim() && !readyDrafts.length) || sending || uploading || drafts.some((d) => d.status === 'error'))} onClick={() => { if (composerPrimaryAction(running) === 'stop') void stop(); else void send() }} aria-label={running ? '终止当前运行' : '发送'} title={running ? '终止当前运行' : '发送（Enter）'} aria-pressed={running || undefined}>
+              {running ? <Square size={13} fill="currentColor" aria-hidden="true" /> : sending ? <LoaderCircle className="spin" size={18} aria-hidden="true" /> : <ArrowUp size={19} strokeWidth={2.3} aria-hidden="true" />}
+            </button>
           </div>
         </div>
         <div className="composer-caption"><span>{running ? (mode === 'queue' ? '当前任务完成后发送' : '在当前步骤之后插话') : '回复由 DeepSeek Harness 生成，请检查关键结果'}</span><span>{state?.usage?.outputTokens ? `${state.usage.outputTokens} tok` : ''}</span></div>

@@ -22,7 +22,7 @@ import type { TimelineEngine } from './timeline.ts'
 import type { ArtifactService } from './artifacts.ts'
 import { isRecord, isLoopbackAddress } from './util.ts'
 
-const VERSION = '0.7.4'
+const VERSION = '0.7.5'
 const MAX_JSON_BODY = 256 * 1024
 const STATIC_ROOT = resolve(fileURLToPath(new URL('../mobile/', import.meta.url)))
 const STATIC_TYPES: Record<string, string> = {

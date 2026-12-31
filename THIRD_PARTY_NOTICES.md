@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-@maplebytes/dsh-mobile-ui 0.7.4 is licensed under the MIT License in the root LICENSE file.
+@maplebytes/dsh-mobile-ui 0.7.5 is licensed under the MIT License in the root LICENSE file.
 The distribution also contains or adapts the following third-party works. Their licenses apply to those works; this notice does not change the license of the project as a whole.
 
 ## Credited upstream projects

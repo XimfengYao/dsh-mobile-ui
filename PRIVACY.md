@@ -1,6 +1,6 @@
 # Privacy and Data Handling / 隐私与数据处理
 
-Last updated: 2026-12-30 · Applies to `@maplebytes/dsh-mobile-ui` v0.7.4 · Contact: [987846224@qq.com](mailto:987846224@qq.com)
+Last updated: 2026-12-31 · Applies to `@maplebytes/dsh-mobile-ui` v0.7.5 · Contact: [987846224@qq.com](mailto:987846224@qq.com)
 
 This document describes the open-source software as shipped. The person or organization installing it on a server or computer decides why and how it is used and may have additional legal obligations (for example under employment, privacy or data-protection law).
 

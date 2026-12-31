@@ -1,6 +1,6 @@
 # Source and License Provenance
 
-Last reviewed: 2026-12-30 for `@maplebytes/dsh-mobile-ui` v0.7.4. The v0.7.3 prompt-editor rewrite below remains unchanged.
+Last reviewed: 2026-12-31 for `@maplebytes/dsh-mobile-ui` v0.7.5. The v0.7.3 prompt-editor rewrite and v0.7.4 voice-input provenance below remain unchanged.
 
 This file records the provenance review used before the first public release. Private v0.7.2 and earlier builds are not public releases.
 

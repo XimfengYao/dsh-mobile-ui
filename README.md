@@ -4,7 +4,7 @@
 
 A self-hosted mobile PWA for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH). Open your own DSH conversations from a phone, follow live answers and tool work, send prompts, answer approvals, preview workspace files and manage agent work while away from the desk.
 
-**Version 0.7.4 · MIT License · Contact: [987846224@qq.com](mailto:987846224@qq.com)**
+**Version 0.7.5 · MIT License · Contact: [987846224@qq.com](mailto:987846224@qq.com)**
 
 > Community project. Not affiliated with or endorsed by DeepSeek or Cloudflare.
 
@@ -53,7 +53,7 @@ The same images are listed in [screenshots.json](screenshots.json) for the DSH p
 Install from npm through DSH Plugin Manager, or with the DSH CLI:
 
 ```sh
-dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.4
+dsh plugin --profile web add @maplebytes/dsh-mobile-ui@0.7.5
 ```
 
 Replace `web` with your DSH profile name. `pnpm` may defer very recent npm releases by default; naming the exact version is recommended for a new release. Restart DSH if the plugin manager requests it, then enable **手机访问 / Mobile**.
